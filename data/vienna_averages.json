@@ -1,0 +1,26 @@
+{
+  "_source": "E-Control Austria standard reference values; Vienna adjustment based on Statistik Austria household data",
+  "_note": "National figures from E-Control price comparison reference values. Vienna figures apply -15% adjustment reflecting higher apartment density, district heating prevalence, and smaller average dwelling sizes.",
+  "national_kwh_per_year_by_persons": {
+    "1": 2000,
+    "2": 3500,
+    "3": 4200,
+    "4": 5000,
+    "5": 5800
+  },
+  "vienna_kwh_per_year_by_persons": {
+    "1": 1700,
+    "2": 2975,
+    "3": 3570,
+    "4": 4250,
+    "5": 4930
+  },
+  "vienna_2040_target_kwh_per_year_by_persons": {
+    "_note": "Estimated 2040 target based on Smart City Wien climate neutrality strategy. Assumes ~40% consumption reduction + near-zero-carbon grid. Not an officially published per-household figure.",
+    "1": 1000,
+    "2": 1750,
+    "3": 2100,
+    "4": 2500,
+    "5": 2900
+  }
+}

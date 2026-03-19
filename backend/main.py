@@ -1,9 +1,26 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pathlib import Path
 
-app = FastAPI(title="MeinEnergie")
+from backend.db import init_db
+from backend.loader import load_data
+from backend.routers import consumption
+from backend.state import state
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: init DB and load consumption data
+    init_db()
+    state["zaehlpunkt"] = load_data()
+    yield
+    # Shutdown: nothing to clean up
+
+
+app = FastAPI(title="MeinEnergie", lifespan=lifespan)
+app.include_router(consumption.router)
 
 # Serve frontend static files
 frontend_path = Path(__file__).parent.parent / "frontend"
@@ -17,4 +34,4 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "zaehlpunkt": state.get("zaehlpunkt")}

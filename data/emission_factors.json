@@ -1,0 +1,39 @@
+{
+  "_source": "Umweltbundesamt (Austrian Environment Agency)",
+  "_url": "https://secure.umweltbundesamt.at/co2mon/co2mon.html",
+  "_updated": "December 2025",
+  "_methodology": "Location-based (domestic generation + imports). Includes direct (123 g) and indirect (29 g) emissions.",
+  "austria_grid_gco2_per_kwh": {
+    "2023": 152,
+    "note": "location-based method; market-based varies by supplier green certificate"
+  },
+  "austria_grid_target_gco2_per_kwh": {
+    "2030": 60,
+    "2040": 23,
+    "note": "Estimated trajectory. EU grid decarbonising at ~13%/year through 2026 per IEA Electricity 2024; extrapolated to 2040. Not an official published target for Austria specifically.",
+    "_iea_source": "IEA Electricity 2024 (Analysis and forecast to 2026): EU forecast to reduce CO2 intensity at 13%/year average 2023-2026. Italy-Austria interconnector commissioned Dec 2023 increases import influence on AT grid mix."
+  },
+  "hourly_intensity_source": {
+    "provider": "ENTSO-E Transparency Platform",
+    "zone": "AT",
+    "zone_code": "10YAT-APG------L",
+    "url": "https://transparency.entsoe.eu/",
+    "endpoint": "documentType=A75&processType=A16 (Actual Generation per Production Type)",
+    "granularity": "hourly",
+    "note": "Free, permanent, no expiry. Electricity Maps is a paid wrapper on top of this data — use the source directly."
+  },
+  "per_source_lifecycle_gco2_per_kwh": {
+    "_source": "IPCC AR5 lifecycle emission factors (median values)",
+    "hydro": 4,
+    "wind_onshore": 11,
+    "wind_offshore": 12,
+    "solar": 45,
+    "nuclear": 12,
+    "biomass": 230,
+    "gas": 490,
+    "coal": 820,
+    "oil": 650,
+    "waste": 330,
+    "geothermal": 38
+  }
+}

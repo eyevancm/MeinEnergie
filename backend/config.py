@@ -8,3 +8,13 @@ WN_CLIENT_ID = os.getenv("WN_CLIENT_ID")
 WN_CLIENT_SECRET = os.getenv("WN_CLIENT_SECRET")
 WN_API_KEY = os.getenv("WN_API_KEY")
 USE_MOCK_DATA = os.getenv("USE_MOCK_DATA", "true").lower() == "true"
+
+HOUSEHOLD_PERSONS = int(os.getenv("HOUSEHOLD_PERSONS", "2"))
+HOUSEHOLD_M2 = int(os.getenv("HOUSEHOLD_M2", "60"))
+TARIFF_CENT_PER_KWH = float(os.getenv("TARIFF_CENT_PER_KWH", "13.8991"))
+GRUNDPREIS_EUR_PER_YEAR = float(os.getenv("GRUNDPREIS_EUR_PER_YEAR", "73.7523"))
+
+# ENTSO-E Transparency Platform
+ENTSOE_API_TOKEN = os.getenv("ENTSOE_API_TOKEN")
+ENTSOE_ZONE = "10YAT-APG------L"  # Austria
+USE_MOCK_GRID_DATA = os.getenv("USE_MOCK_GRID_DATA", "true").lower() == "true"
