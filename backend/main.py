@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -6,8 +7,14 @@ from pathlib import Path
 
 from backend.db import init_db
 from backend.loader import load_data
-from backend.routers import consumption
+from backend.routers import consumption, workshop
 from backend.state import state
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(name)s %(levelname)s %(message)s",
+    datefmt="%H:%M:%S",
+)
 
 
 @asynccontextmanager
@@ -21,6 +28,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MeinEnergie", lifespan=lifespan)
 app.include_router(consumption.router)
+app.include_router(workshop.router)  # Dynatrace workshop — remove after
 
 # Serve frontend static files
 frontend_path = Path(__file__).parent.parent / "frontend"

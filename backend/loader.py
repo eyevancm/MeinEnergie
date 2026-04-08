@@ -35,6 +35,27 @@ def load_mock_grid():
     print(f"[loader] Loaded {len(records)} mock grid intensity records")
 
 
+def load_live_consumption():
+    from backend.services.wiener_netze import get_zaehlpunkte, get_messwerte
+
+    zps = get_zaehlpunkte()
+    if not zps:
+        raise RuntimeError("No Zählpunkte found for this account")
+
+    zaehlpunkt = zps[0]["zaehlpunkt"]
+    now = datetime.now()
+    date_to = now.strftime("%Y-%m-%d")
+    date_from = (now - timedelta(days=365)).strftime("%Y-%m-%d")
+
+    data = get_messwerte(zaehlpunkt, date_from, date_to)
+    for zaehlwerk in data.get("zaehlwerke", []):
+        insert_readings(zaehlpunkt, zaehlwerk["messwerte"])
+
+    total = sum(len(zw["messwerte"]) for zw in data.get("zaehlwerke", []))
+    print(f"[loader] Loaded {total} live readings for {zaehlpunkt}")
+    return zaehlpunkt
+
+
 def load_live_grid():
     from backend.services.entsoe import fetch_and_calculate
     from backend.config import ENTSOE_ZONE
@@ -58,7 +79,12 @@ def load_data() -> str:
     if USE_MOCK_DATA:
         zaehlpunkt = load_mock_consumption()
     else:
-        raise NotImplementedError("Live API client not yet implemented (ICM-194)")
+        try:
+            zaehlpunkt = load_live_consumption()
+        except Exception as e:
+            print(f"[loader] Wiener Netze fetch failed: {e}")
+            print("[loader] Falling back to mock consumption data")
+            zaehlpunkt = load_mock_consumption()
 
     # Grid carbon intensity
     if USE_MOCK_GRID_DATA:

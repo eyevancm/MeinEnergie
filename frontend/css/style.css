@@ -124,6 +124,7 @@ main {
   background: #eee;
   border-radius: 5px;
   overflow: hidden;
+  display: flex;
 }
 .bm-bar-fill {
   height: 100%;

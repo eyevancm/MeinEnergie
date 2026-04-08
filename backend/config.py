@@ -7,6 +7,11 @@ WN_API_BASE_URL = os.getenv("WN_API_BASE_URL", "https://api.wstw.at/gateway/WN_S
 WN_CLIENT_ID = os.getenv("WN_CLIENT_ID")
 WN_CLIENT_SECRET = os.getenv("WN_CLIENT_SECRET")
 WN_API_KEY = os.getenv("WN_API_KEY")
+WN_REDIRECT_URI = os.getenv("WN_REDIRECT_URI")
+WN_APP_ID = os.getenv("WN_APP_ID")
+WN_JWT_URL = os.getenv("WN_JWT_URL")
+WN_PORTAL_USERNAME = os.getenv("WN_PORTAL_USERNAME")
+WN_PORTAL_PASS = os.getenv("WN_PORTAL_PASS")
 USE_MOCK_DATA = os.getenv("USE_MOCK_DATA", "true").lower() == "true"
 
 HOUSEHOLD_PERSONS = int(os.getenv("HOUSEHOLD_PERSONS", "2"))

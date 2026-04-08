@@ -247,14 +247,15 @@ function buildCostPanel(cost) {
     </div>
     <div class="bm-bar-wrap">
       <div class="bm-bar-row">
-        <span class="bm-bar-label">Arbeitspreis</span>
-        <div class="bm-bar-track"><div class="bm-bar-fill you" style="width:${apPct}%"></div></div>
-        <span class="bm-bar-val">${apPct}%</span>
+        <span class="bm-bar-label">Split</span>
+        <div class="bm-bar-track">
+          <div class="bm-bar-fill you" style="width:${apPct}%; border-radius:4px 0 0 4px"></div>
+          <div class="bm-bar-fill avg" style="width:${gpPct}%; border-radius:0 4px 4px 0"></div>
+        </div>
       </div>
-      <div class="bm-bar-row">
-        <span class="bm-bar-label">Grundpreis</span>
-        <div class="bm-bar-track"><div class="bm-bar-fill avg" style="width:${gpPct}%"></div></div>
-        <span class="bm-bar-val">${gpPct}%</span>
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:#666; margin-top:0.25rem">
+        <span>Arbeitspreis ${apPct}%</span>
+        <span>Grundpreis ${gpPct}%</span>
       </div>
     </div>
     <p class="bm-disclaimer">
@@ -279,12 +280,18 @@ function buildBenchmarks(bm) {
   const avgSign     = deltaAvg    > 0 ? "+" : "";
   const targetSign  = deltaTarget > 0 ? "+" : "";
 
+  const periodNote = activeGranularity === "weekly"
+    ? `based on last ${Math.round(activeDays / 7)} weeks`
+    : activeGranularity === "monthly"
+      ? `based on last ${Math.round(activeDays / 30)} months`
+      : `based on last ${activeDays} days`;
+
   document.getElementById("benchmarkContent").innerHTML = `
     <div class="benchmark-grid">
       <div class="bm-cell highlight">
-        <div class="bm-cell-label">Your household</div>
+        <div class="bm-cell-label">Your household — ${periodNote}</div>
         <div class="bm-cell-value">${Math.round(bm.actual_annual_kwh)} <span class="bm-cell-unit">kWh/year</span></div>
-        <div class="bm-cell-note">${bm.household_persons}-person household</div>
+        <div class="bm-cell-note">${bm.household_persons}-person household, annualised</div>
       </div>
       <div class="bm-cell">
         <div class="bm-cell-label">Vienna average</div>
@@ -340,6 +347,8 @@ function buildCFEChart(cfe) {
   const ctx = document.getElementById("cfeChart").getContext("2d");
   if (cfeChart) cfeChart.destroy();
 
+  const barStyle = { borderRadius: 2, categoryPercentage: 0.8, barPercentage: 0.9, yAxisID: "y", order: 2 };
+
   cfeChart = new Chart(ctx, {
     type: "bar",
     data: {
@@ -347,31 +356,15 @@ function buildCFEChart(cfe) {
       datasets: [
         {
           label: `Above ${t}% (matched)`,
-          data: cfe.hourly_profile.map(h => h.avg_renewable_pct >= t ? h.avg_kwh : null),
+          data: cfe.hourly_profile.map(h => h.avg_renewable_pct >= t ? h.avg_renewable_pct : null),
           backgroundColor: "#27ae60aa",
-          borderRadius: 2,
-          yAxisID: "y",
-          order: 2,
+          ...barStyle,
         },
         {
           label: `Below ${t}% (unmatched)`,
-          data: cfe.hourly_profile.map(h => h.avg_renewable_pct < t ? h.avg_kwh : null),
+          data: cfe.hourly_profile.map(h => h.avg_renewable_pct < t ? h.avg_renewable_pct : null),
           backgroundColor: "#e74c3caa",
-          borderRadius: 2,
-          yAxisID: "y",
-          order: 2,
-        },
-        {
-          label: "Renewable %",
-          data: cfe.hourly_profile.map(h => h.avg_renewable_pct),
-          type: "line",
-          borderColor: "#2980b9",
-          borderWidth: 2,
-          pointRadius: 2,
-          tension: 0.3,
-          fill: false,
-          yAxisID: "y1",
-          order: 1,
+          ...barStyle,
         },
         {
           label: `${t}% threshold`,
@@ -382,8 +375,21 @@ function buildCFEChart(cfe) {
           borderDash: [6, 4],
           pointRadius: 0,
           fill: false,
-          yAxisID: "y1",
+          yAxisID: "y",
           order: 0,
+        },
+        {
+          label: "Avg kWh",
+          data: cfe.hourly_profile.map(h => h.avg_kwh),
+          type: "line",
+          borderColor: "#2980b9",
+          backgroundColor: "#2980b922",
+          borderWidth: 2,
+          pointRadius: 2,
+          tension: 0.3,
+          fill: true,
+          yAxisID: "y1",
+          order: 1,
         },
       ]
     },
@@ -400,7 +406,7 @@ function buildCFEChart(cfe) {
         tooltip: {
           callbacks: {
             label: ctx => {
-              if (ctx.dataset.label.startsWith("Above") || ctx.dataset.label.startsWith("Below"))
+              if (ctx.dataset.label === "Avg kWh")
                 return ctx.parsed.y != null ? ` ${ctx.parsed.y.toFixed(3)} kWh` : null;
               return ` ${ctx.parsed.y.toFixed(1)}%`;
             }
@@ -408,17 +414,18 @@ function buildCFEChart(cfe) {
         }
       },
       scales: {
+        x: { stacked: true },
         y: {
           beginAtZero: true,
+          max: 100,
           position: "left",
-          title: { display: true, text: "Avg kWh" },
+          title: { display: true, text: "Renewable %" },
           stacked: true,
         },
         y1: {
           beginAtZero: true,
-          max: 100,
           position: "right",
-          title: { display: true, text: "Renewable %" },
+          title: { display: true, text: "Avg kWh" },
           grid: { drawOnChartArea: false },
         },
       }
@@ -428,11 +435,12 @@ function buildCFEChart(cfe) {
 
 function buildCFEPanel(cfe) {
   const scoreClass = cfe.cfe_score >= 80 ? "good" : cfe.cfe_score >= 50 ? "" : "bad";
+  const periodLabel = `last ${cfe.days} days`;
 
   document.getElementById("cfeContent").innerHTML = `
     <div class="benchmark-grid">
       <div class="bm-cell highlight">
-        <div class="bm-cell-label">CFE Score</div>
+        <div class="bm-cell-label">CFE Score (${periodLabel})</div>
         <div class="bm-cell-value">${cfe.cfe_score}%</div>
         <div class="bm-cell-note">${cfe.matched_kwh} of ${cfe.total_kwh} kWh matched</div>
       </div>
@@ -451,10 +459,10 @@ function buildCFEPanel(cfe) {
       <span class="bm-delta ${scoreClass}">${cfe.cfe_score}% of your consumption occurred when the grid was &ge;${cfe.cfe_threshold_pct}% renewable</span>
     </div>
     <p class="bm-disclaimer">
+      Based on the ${periodLabel} selected above. Hourly averages across the period.
       24/7 Carbon-Free Energy (CFE) matching evaluates whether consumption aligns with actual renewable generation, hour by hour.
       Unlike Guarantees of Origin (GOs), which can be traded across time and borders, CFE measures physical alignment.
-      Green bars = hours when grid renewables exceeded ${cfe.cfe_threshold_pct}%. Red bars = hours below threshold.
-      A higher CFE score means your consumption is better aligned with actual clean generation.
+      Green bars = hours when avg renewables exceeded ${cfe.cfe_threshold_pct}%. Red bars = hours below threshold.
     </p>
   `;
 }

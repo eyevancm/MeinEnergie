@@ -1,5 +1,3 @@
-# Mein Energie — Project Plan
-
 ## Vision
 
 A personal energy dashboard for Vienna residents that makes household electricity consumption visible, understandable, and actionable — bridging the gap between yearly utility bills and real-time awareness of energy use and its climate impact.
@@ -42,13 +40,13 @@ Smart meters are being deployed across Vienna and expose 15-minute interval data
 ## Architecture
 
 ### Tech Stack
-| Layer | Technology | Why |
-|-------|-----------|-----|
-| Backend | Python + FastAPI | Fast to build, good for APIs, teaches modern Python patterns |
-| Frontend | HTML + vanilla JS + Chart.js | No build tools, easy to understand, good charts out of the box |
-| Data | SQLite | Zero-config, file-based, sufficient for single-user prototype |
-| API Client | httpx | Async HTTP client for calling Wiener Netze API |
-| Auth | OAuth2 (WSTW portal) | Required by the Smart Meter API |
+| Layer      | Technology                   | Why                                                            |
+| ---------- | ---------------------------- | -------------------------------------------------------------- |
+| Backend    | Python + FastAPI             | Fast to build, good for APIs, teaches modern Python patterns   |
+| Frontend   | HTML + vanilla JS + Chart.js | No build tools, easy to understand, good charts out of the box |
+| Data       | SQLite                       | Zero-config, file-based, sufficient for single-user prototype  |
+| API Client | httpx                        | Async HTTP client for calling Wiener Netze API                 |
+| Auth       | OAuth2 (WSTW portal)         | Required by the Smart Meter API                                |
 
 ### Project Structure
 ```
@@ -213,15 +211,15 @@ Once the course deliverable is complete, the project can expand at its own pace:
 
 ## Reference Data Sources
 
-| Source | Data | Status |
-|--------|------|--------|
-| Wiener Netze Smart Meter API | Personal consumption (15-min intervals) | API access confirmed |
-| Austrian Environment Agency (Umweltbundesamt) | Grid emission factors (gCO2/kWh) | Public, need to locate exact dataset |
-| data.gv.at | Vienna energy statistics, building data | Available, need to identify specific datasets |
-| Statistik Austria | Household energy consumption averages | Published reports |
-| Austrian Energy Agency (AEA) | Savings estimates per action type | Published guides |
-| Vienna Smart City strategy docs | 2040 neutrality targets, per-capita goals | Public |
-| EU Energy Labels | Appliance efficiency ratings and consumption | Public |
+| Source                                        | Data                                         | Status                                        |
+| --------------------------------------------- | -------------------------------------------- | --------------------------------------------- |
+| Wiener Netze Smart Meter API                  | Personal consumption (15-min intervals)      | API access confirmed                          |
+| Austrian Environment Agency (Umweltbundesamt) | Grid emission factors (gCO2/kWh)             | Public, need to locate exact dataset          |
+| data.gv.at                                    | Vienna energy statistics, building data      | Available, need to identify specific datasets |
+| Statistik Austria                             | Household energy consumption averages        | Published reports                             |
+| Austrian Energy Agency (AEA)                  | Savings estimates per action type            | Published guides                              |
+| Vienna Smart City strategy docs               | 2040 neutrality targets, per-capita goals    | Public                                        |
+| EU Energy Labels                              | Appliance efficiency ratings and consumption | Public                                        |
 
 ## Key API Details
 

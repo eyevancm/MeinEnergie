@@ -2,10 +2,13 @@
 API endpoints for consumption data.
 """
 
-from fastapi import APIRouter, Query
-from pydantic import BaseModel
+import logging
+import time
 from datetime import datetime, timedelta
 from enum import Enum
+
+from fastapi import APIRouter, Query
+from pydantic import BaseModel
 
 from backend.db import get_readings, get_grid_intensity
 from backend.config import ENTSOE_ZONE
@@ -15,6 +18,7 @@ from backend.services.cost import annotate_with_cost, get_period_cost_summary
 from backend.services.benchmarks import get_benchmark_summary
 from backend.services.simulator import get_scenarios, run_simulation
 
+log = logging.getLogger("meinenergie")
 router = APIRouter(prefix="/api")
 
 
@@ -24,11 +28,22 @@ class Granularity(str, Enum):
     monthly = "monthly"
 
 
-def _fetch_readings(days: int) -> list[dict]:
-    """Fetch raw 15-min readings for the last N days."""
+def _fetch_readings(days: int, granularity: Granularity = Granularity.daily) -> list[dict]:
+    """Fetch raw 15-min readings for the last N days, aligned to granularity boundaries."""
     zaehlpunkt = state.get("zaehlpunkt")
     date_to = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     date_from = date_to - timedelta(days=days)
+
+    # Align start to granularity boundary so bucket count matches expected periods
+    if granularity == Granularity.monthly:
+        date_from = date_from.replace(day=1) + timedelta(days=32)
+        date_from = date_from.replace(day=1)  # snap to 1st of next month
+    elif granularity == Granularity.weekly:
+        # Snap forward to next Monday
+        weekday = date_from.weekday()
+        if weekday != 0:
+            date_from += timedelta(days=(7 - weekday))
+
     return get_readings(
         zaehlpunkt,
         date_from.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -69,10 +84,14 @@ def get_consumption(
     """
     Consumption data aggregated by day, week, or month, enriched with CO2 and cost.
     """
-    readings = _fetch_readings(days)
+    t0 = time.perf_counter()
+    readings = _fetch_readings(days, granularity)
     aggregated = _aggregate(readings, granularity)
     annotate_with_co2(aggregated)
     annotate_with_cost(aggregated)
+    ms = round((time.perf_counter() - t0) * 1000, 1)
+    log.info("GET /consumption days=%d granularity=%s readings=%d buckets=%d %dms",
+             days, granularity.value, len(readings), len(aggregated), ms)
     return aggregated
 
 
@@ -81,6 +100,7 @@ def get_raw_consumption(date: str = Query(description="Date in YYYY-MM-DD format
     """15-minute interval readings for a single day."""
     zaehlpunkt = state.get("zaehlpunkt")
     readings = get_readings(zaehlpunkt, f"{date}T00:00:00", f"{date}T23:59:59")
+    log.info("GET /consumption/raw date=%s readings=%d", date, len(readings))
     return [{"time": r["zeit_von"][11:16], "wh": r["wh"]} for r in readings]
 
 
@@ -89,7 +109,9 @@ def get_cost_summary(days: int = Query(default=30, ge=1, le=365)):
     """Full cost breakdown: Arbeitspreis + Grundpreis = provider bill."""
     readings = _fetch_readings(days)
     daily = _aggregate(readings, Granularity.daily)
-    return get_period_cost_summary(daily)
+    result = get_period_cost_summary(daily)
+    log.info("GET /cost days=%d total_eur=%.2f", days, result.get("total_eur", 0))
+    return result
 
 
 @router.get("/grid-intensity")
@@ -102,6 +124,7 @@ def get_grid_intensity_data(days: int = Query(default=30, ge=1, le=365)):
         date_from.strftime("%Y-%m-%dT%H:%M:%S"),
         date_to.strftime("%Y-%m-%dT%H:%M:%S"),
     )
+    log.info("GET /grid-intensity days=%d rows=%d", days, len(rows))
     return rows
 
 
@@ -169,7 +192,7 @@ def get_carbon_ceiling(days: int = Query(default=30, ge=1, le=365)):
     total_actual_kg = sum(d["actual_kg_co2"] for d in daily_series)
     total_ceiling_kg = sum(d["ceiling_kg_co2"] for d in daily_series)
 
-    return {
+    result = {
         "ceiling_gco2_per_kwh": ceiling,
         "days": len(daily_series),
         "pct_readings_above_ceiling": round(hours_above / hours_total * 100, 1) if hours_total else 0,
@@ -179,6 +202,9 @@ def get_carbon_ceiling(days: int = Query(default=30, ge=1, le=365)):
         "savings_vs_ceiling_kg": round(total_ceiling_kg - total_actual_kg, 2),
         "daily": daily_series,
     }
+    log.info("GET /carbon/ceiling days=%d pct_above=%.1f%% savings=%.2fkg",
+             days, result["pct_readings_above_ceiling"], result["savings_vs_ceiling_kg"])
+    return result
 
 
 @router.get("/carbon/cfe-score")
@@ -210,8 +236,6 @@ def get_cfe_score(
     cfe_threshold = threshold
     matched_kwh = 0.0
     total_kwh = 0.0
-    best_hours = []  # (hour, kwh, renewable_pct)
-    worst_hours = []
 
     for hour, kwh in hourly_kwh.items():
         grid = grid_by_hour.get(hour)
@@ -222,14 +246,7 @@ def get_cfe_score(
         if renewable_pct >= cfe_threshold:
             matched_kwh += kwh
 
-        best_hours.append((hour, kwh, renewable_pct, grid.get("gco2_per_kwh", 0)))
-        worst_hours.append((hour, kwh, renewable_pct, grid.get("gco2_per_kwh", 0)))
-
     cfe_score = round(matched_kwh / total_kwh * 100, 1) if total_kwh > 0 else 0
-
-    # Sort to find best and worst consumption hours by grid cleanliness
-    best_hours.sort(key=lambda x: x[2], reverse=True)
-    worst_hours.sort(key=lambda x: x[2])
 
     # Aggregate by hour-of-day for load-shift insight
     hour_of_day_kwh: dict[int, float] = {}
@@ -259,7 +276,7 @@ def get_cfe_score(
     cleanest = max(hourly_profile, key=lambda x: x["avg_renewable_pct"])
     dirtiest = min(hourly_profile, key=lambda x: x["avg_renewable_pct"])
 
-    return {
+    result = {
         "cfe_score": cfe_score,
         "cfe_threshold_pct": cfe_threshold,
         "matched_kwh": round(matched_kwh, 2),
@@ -271,6 +288,9 @@ def get_cfe_score(
         "dirtiest_renewable_pct": dirtiest["avg_renewable_pct"],
         "hourly_profile": hourly_profile,
     }
+    log.info("GET /carbon/cfe-score days=%d threshold=%d%% score=%.1f%%",
+             days, threshold, cfe_score)
+    return result
 
 
 @router.get("/simulator/scenarios")
@@ -287,9 +307,14 @@ class SimulationRequest(BaseModel):
 @router.post("/simulator/run")
 def run_sim(req: SimulationRequest):
     """Run selected scenarios against actual consumption data."""
+    t0 = time.perf_counter()
     readings = _fetch_readings(req.days)
     daily = _aggregate(readings, Granularity.daily)
-    return run_simulation(daily, req.scenario_ids)
+    result = run_simulation(daily, req.scenario_ids)
+    ms = round((time.perf_counter() - t0) * 1000, 1)
+    log.info("POST /simulator/run days=%d scenarios=%s reduction=%.1f%% %dms",
+             req.days, req.scenario_ids, result.get("reduction_pct", 0), ms)
+    return result
 
 
 @router.get("/benchmarks")
@@ -299,4 +324,7 @@ def get_benchmarks(days: int = Query(default=30, ge=7, le=365)):
     total_kwh = sum(r["wh"] for r in readings) / 1000
     actual_days = len({r["zeit_von"][:10] for r in readings})
     annualised = (total_kwh / actual_days) * 365 if actual_days > 0 else 0
-    return get_benchmark_summary(annualised)
+    result = get_benchmark_summary(annualised)
+    log.info("GET /benchmarks days=%d annualised=%.0fkWh vs_avg=%.1f%%",
+             days, annualised, result.get("vs_avg_pct", 0))
+    return result
