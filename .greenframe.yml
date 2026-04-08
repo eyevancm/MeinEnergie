@@ -1,0 +1,6 @@
+baseURL: http://host.docker.internal:8000
+scenarios:
+  - name: Dashboard full load
+    path: ./scenarios/dashboard.js
+  - name: Simulator interaction
+    path: ./scenarios/simulator.js
