@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: meinenergie
+    runtime: python
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+      python3 data/generate_mock.py
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: USE_MOCK_DATA
+        value: "true"
+      - key: USE_MOCK_GRID_DATA
+        value: "true"
+      - key: HOUSEHOLD_PERSONS
+        value: "4"
+      - key: HOUSEHOLD_M2
+        value: "75"
+      - key: TARIFF_CENT_PER_KWH
+        value: "13.8991"
+      - key: GRUNDPREIS_EUR_PER_YEAR
+        value: "73.7523"
