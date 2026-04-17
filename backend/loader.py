@@ -60,15 +60,28 @@ def load_live_grid():
     from backend.services.entsoe import fetch_and_calculate
     from backend.config import ENTSOE_ZONE
 
-    date_to = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    date_from = date_to - timedelta(days=365)
-    records = fetch_and_calculate(date_from, date_to)
+    # ENTSO-E times out on full-year single queries. Fetch in ~30-day chunks.
+    end = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    start = end - timedelta(days=365)
+
+    all_records: list[dict] = []
+    chunk_start = start
+    while chunk_start < end:
+        chunk_end = min(chunk_start + timedelta(days=30), end)
+        try:
+            all_records.extend(fetch_and_calculate(chunk_start, chunk_end))
+        except Exception as e:
+            print(f"[loader] ENTSO-E chunk {chunk_start.date()}–{chunk_end.date()} failed: {e}")
+        chunk_start = chunk_end
+
     rows = [
         {"hour_utc": r["hour_utc"], "zone": ENTSOE_ZONE,
          "gco2_per_kwh": r["gco2_per_kwh"],
          "renewable_pct": r["renewable_pct"], "source": "entsoe"}
-        for r in records
+        for r in all_records
     ]
+    if not rows:
+        raise RuntimeError("ENTSO-E returned no data across all chunks")
     insert_grid_intensity(rows)
     print(f"[loader] Loaded {len(rows)} ENTSO-E grid intensity records")
 

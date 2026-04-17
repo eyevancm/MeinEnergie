@@ -1,0 +1,52 @@
+name: Sustainability measurement
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"  # Every Monday at 06:00 UTC
+  push:
+    branches: [main]
+  workflow_dispatch:        # Manual trigger
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Install Node deps + Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Install Greenframe CLI
+        run: npm install -g greenframe-cli
+
+      - name: Start app
+        run: |
+          USE_MOCK_DATA=true USE_MOCK_GRID_DATA=true \
+            uvicorn backend.main:app --host 0.0.0.0 --port 8000 &
+          sleep 3
+          curl -sf http://localhost:8000/health
+
+      - name: Run measurements
+        run: bash scripts/update-sustainability.sh
+
+      - name: Commit if changed
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/sustainability.json frontend/index.html
+          git commit -m "Update sustainability measurements ($(date +%Y-%m-%d))"
+          git push

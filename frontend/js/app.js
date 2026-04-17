@@ -8,12 +8,19 @@ const RANGE_OPTIONS = {
 };
 
 let chart = null;
-let cfeChart = null;
 let simChart = null;
 let activeGranularity = "daily";
 let activeDays = 14;
 let cachedData = null;
 let cachedCFE = null;
+
+// Palette (kept here so it's easy to tweak later)
+const COLOR_BAR_KWH       = "rgba(148,163,184,0.65)"; // neutral grey (consumption)
+const COLOR_BAR_KWH_EDGE  = "rgba(100,116,139,0.9)";
+const COLOR_BAR_MATCHED   = "rgba(16,185,129,0.65)"; // cold green (CFE-matched)
+const COLOR_BAR_MATCHED_E = "rgba(5,150,105,0.9)";
+const COLOR_LINE_CO2      = "#e67e22";               // warm orange
+const COLOR_LINE_COST     = "#2563eb";               // cold blue
 
 
 // ── Data fetching ────────────────────────────────────────────────
@@ -42,16 +49,25 @@ async function fetchBenchmarks(days) {
   return apiFetch(`/api/benchmarks?days=${days}`);
 }
 
-async function fetchCost(days) {
-  return apiFetch(`/api/cost?days=${days}`);
+async function fetchCost(days, providerId) {
+  const qs = providerId ? `&provider_id=${encodeURIComponent(providerId)}` : "";
+  return apiFetch(`/api/cost?days=${days}${qs}`);
 }
+
+async function fetchProviders() {
+  return apiFetch("/api/providers");
+}
+
+let cachedProviders = null;
+let activeProviderId = null;
+let defaultProvider = null;
 
 async function fetchCeiling(days) {
   return apiFetch(`/api/carbon/ceiling?days=${days}`);
 }
 
-async function fetchCFE(days, threshold) {
-  return apiFetch(`/api/carbon/cfe-score?days=${days}&threshold=${threshold}`);
+async function fetchCFE(days, threshold, granularity) {
+  return apiFetch(`/api/carbon/cfe-score?days=${days}&threshold=${threshold}&granularity=${granularity}`);
 }
 
 
@@ -71,7 +87,7 @@ function formatLabel(dateStr, granularity) {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
-function buildChart(data, ceiling) {
+function buildChart(data, ceiling, cfe) {
   const labels = data.map(d => formatLabel(d.date, activeGranularity));
 
   // Build actual CO₂ data from ceiling (daily only), keyed by date
@@ -81,16 +97,34 @@ function buildChart(data, ceiling) {
   }
   const hasActualCo2 = Object.keys(actualCo2ByDate).length > 0;
 
+  // CFE-matched kWh per bucket, aligned to data.date
+  const matchedByDate = {};
+  if (cfe && cfe.bucketed) {
+    cfe.bucketed.forEach(b => { matchedByDate[b.date] = b.matched_kwh; });
+  }
+  const matchedData = data.map(d => -(matchedByDate[d.date] ?? 0));
+  const thresholdPct = cfe ? cfe.cfe_threshold_pct : null;
+
   const datasets = [
     {
-      label: "kWh",
+      label: "kWh consumed",
       data: data.map(d => d.kwh),
-      backgroundColor: "#2980b9cc",
-      borderColor: "#2980b9",
+      backgroundColor: COLOR_BAR_KWH,
+      borderColor: COLOR_BAR_KWH_EDGE,
       borderWidth: 1,
       borderRadius: 3,
       yAxisID: "y",
       order: 3,
+    },
+    {
+      label: thresholdPct != null ? `kWh matched (grid ≥ ${thresholdPct}% renewable)` : "kWh matched",
+      data: matchedData,
+      backgroundColor: COLOR_BAR_MATCHED,
+      borderColor: COLOR_BAR_MATCHED_E,
+      borderWidth: 1,
+      borderRadius: 3,
+      yAxisID: "y",
+      order: 2,
     },
     {
       label: hasActualCo2 ? "kgCO₂ (actual)" : "kgCO₂",
@@ -98,8 +132,8 @@ function buildChart(data, ceiling) {
         ? data.map(d => actualCo2ByDate[d.date] ?? d.kg_co2)
         : data.map(d => d.kg_co2),
       type: "line",
-      borderColor: "#8e44ad",
-      backgroundColor: "#8e44ad22",
+      borderColor: COLOR_LINE_CO2,
+      backgroundColor: COLOR_LINE_CO2 + "22",
       borderWidth: 2,
       pointRadius: 2,
       tension: 0.3,
@@ -111,8 +145,8 @@ function buildChart(data, ceiling) {
       label: "€ (energy)",
       data: data.map(d => d.eur_arbeitspreis),
       type: "line",
-      borderColor: "#16a085",
-      backgroundColor: "#16a08522",
+      borderColor: COLOR_LINE_COST,
+      backgroundColor: COLOR_LINE_COST + "22",
       borderWidth: 2,
       pointRadius: 2,
       tension: 0.3,
@@ -146,18 +180,22 @@ function buildChart(data, ceiling) {
           callbacks: {
             label: ctx => {
               const v = ctx.parsed.y;
-              if (ctx.dataset.label === "kWh") return ` ${v.toFixed(2)} kWh`;
-              if (ctx.dataset.label.startsWith("kgCO₂")) return ` ${v.toFixed(3)} kgCO₂`;
+              const lbl = ctx.dataset.label;
+              if (lbl.startsWith("kWh consumed")) return ` ${v.toFixed(2)} kWh`;
+              if (lbl.startsWith("kWh matched")) return ` ${Math.abs(v).toFixed(2)} kWh matched`;
+              if (lbl.startsWith("kgCO₂")) return ` ${v.toFixed(3)} kgCO₂`;
               return ` €${v.toFixed(3)}`;
             }
           }
         }
       },
       scales: {
+        x: { stacked: true },
         y: {
-          beginAtZero: true,
+          stacked: true,
           position: "left",
-          title: { display: true, text: "kWh" },
+          title: { display: true, text: "kWh (↑ consumed · ↓ matched)" },
+          ticks: { callback: v => Math.abs(v) },
         },
         y1: {
           beginAtZero: true,
@@ -173,7 +211,7 @@ function buildChart(data, ceiling) {
 
 // ── Summary stats ────────────────────────────────────────────────
 
-function buildSummary(data, ceiling) {
+function buildSummary(data, ceiling, cfe) {
   const totalKwh = data.reduce((s, d) => s + d.kwh, 0);
   const periods  = data.length;
   const periodLabel = activeGranularity === "weekly" ? "weeks"
@@ -199,6 +237,22 @@ function buildSummary(data, ceiling) {
     </div>`;
   }
 
+  let cfeHtml = "";
+  let cfeCleanestHtml = "";
+  if (cfe) {
+    const scoreClass = cfe.cfe_score >= 80 ? "good" : cfe.cfe_score >= 50 ? "" : "bad";
+    cfeHtml = `
+    <div class="stat">
+      <span class="stat-label">CFE score (≥${cfe.cfe_threshold_pct}%)</span>
+      <span class="stat-value"><span class="bm-delta ${scoreClass}" style="font-size:0.85rem;margin:0;padding:0.2rem 0.5rem">${cfe.cfe_score}%</span></span>
+    </div>`;
+    cfeCleanestHtml = `
+    <div class="stat">
+      <span class="stat-label">Cleanest · dirtiest hour</span>
+      <span class="stat-value">${cfe.cleanest_hour} <span class="stat-unit">· ${cfe.dirtiest_hour}</span></span>
+    </div>`;
+  }
+
   document.getElementById("summary").innerHTML = `
     <div class="stat">
       <span class="stat-label">Total (${periods} ${periodLabel})</span>
@@ -217,22 +271,50 @@ function buildSummary(data, ceiling) {
       <span class="stat-value">${actualCo2.toFixed ? actualCo2.toFixed(2) : actualCo2} <span class="stat-unit">kgCO₂</span></span>
     </div>
     ${co2CompareHtml}
+    ${cfeHtml}
+    ${cfeCleanestHtml}
   `;
+
+  const disclaimer = document.getElementById("cfeDisclaimer");
+  if (disclaimer) {
+    if (cfe) {
+      disclaimer.textContent =
+        `Down-bars show kWh consumed during hours when the Austrian grid was ≥${cfe.cfe_threshold_pct}% renewable. ` +
+        `24/7 Carbon-Free Energy matching evaluates physical alignment between consumption and renewable generation, ` +
+        `hour by hour — unlike Guarantees of Origin, which can be traded across time and borders.`;
+    } else {
+      disclaimer.textContent = "";
+    }
+  }
 }
 
 
 // ── Cost breakdown panel ──────────────────────────────────────────
 
-function buildCostPanel(cost) {
+function buildCostPanel(cost, compareWith) {
   const apPct = Math.round(cost.arbeitspreis_eur / cost.provider_bill_eur * 100);
   const gpPct = 100 - apPct;
+
+  let deltaHtml = "";
+  if (compareWith && compareWith.provider_bill_eur != null && compareWith.provider_id !== cost.provider_id) {
+    const diff = cost.provider_bill_eur - compareWith.provider_bill_eur;
+    const cls = diff <= 0 ? "good" : "bad";
+    const sign = diff <= 0 ? "−" : "+";
+    const annual = diff / Math.max(cost.days, 1) * 365;
+    deltaHtml = `<div class="bm-cell-note" style="margin-top:0.4rem">
+      <span class="bm-delta ${cls}" style="font-size:0.82rem">${sign}&euro;${Math.abs(diff).toFixed(2)} vs ${compareWith.provider_name || "default"} (${sign}&euro;${Math.abs(annual).toFixed(0)}/year)</span>
+    </div>`;
+  }
+
+  const providerLabel = cost.provider_name || "Default tariff";
 
   document.getElementById("costContent").innerHTML = `
     <div class="benchmark-grid">
       <div class="bm-cell highlight">
-        <div class="bm-cell-label">Provider bill (${cost.days} days)</div>
+        <div class="bm-cell-label">${providerLabel} (${cost.days} days)</div>
         <div class="bm-cell-value">&euro;${cost.provider_bill_eur.toFixed(2)}</div>
         <div class="bm-cell-note">Arbeitspreis + Grundpreis</div>
+        ${deltaHtml}
       </div>
       <div class="bm-cell">
         <div class="bm-cell-label">Arbeitspreis</div>
@@ -338,136 +420,6 @@ function buildBenchmarks(bm) {
 }
 
 
-// ── 24/7 CFE green score ─────────────────────────────────────────
-
-function buildCFEChart(cfe) {
-  const labels = cfe.hourly_profile.map(h => h.label);
-  const t = cfe.cfe_threshold_pct;
-
-  const ctx = document.getElementById("cfeChart").getContext("2d");
-  if (cfeChart) cfeChart.destroy();
-
-  const barStyle = { borderRadius: 2, categoryPercentage: 0.8, barPercentage: 0.9, yAxisID: "y", order: 2 };
-
-  cfeChart = new Chart(ctx, {
-    type: "bar",
-    data: {
-      labels,
-      datasets: [
-        {
-          label: `Above ${t}% (matched)`,
-          data: cfe.hourly_profile.map(h => h.avg_renewable_pct >= t ? h.avg_renewable_pct : null),
-          backgroundColor: "#27ae60aa",
-          ...barStyle,
-        },
-        {
-          label: `Below ${t}% (unmatched)`,
-          data: cfe.hourly_profile.map(h => h.avg_renewable_pct < t ? h.avg_renewable_pct : null),
-          backgroundColor: "#e74c3caa",
-          ...barStyle,
-        },
-        {
-          label: `${t}% threshold`,
-          data: cfe.hourly_profile.map(() => t),
-          type: "line",
-          borderColor: "#e74c3c",
-          borderWidth: 1.5,
-          borderDash: [6, 4],
-          pointRadius: 0,
-          fill: false,
-          yAxisID: "y",
-          order: 0,
-        },
-        {
-          label: "Avg kWh",
-          data: cfe.hourly_profile.map(h => h.avg_kwh),
-          type: "line",
-          borderColor: "#2980b9",
-          backgroundColor: "#2980b922",
-          borderWidth: 2,
-          pointRadius: 2,
-          tension: 0.3,
-          fill: true,
-          yAxisID: "y1",
-          order: 1,
-        },
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: "index", intersect: false },
-      plugins: {
-        legend: {
-          display: true,
-          position: "top",
-          labels: { usePointStyle: true, padding: 16, font: { size: 12 } },
-        },
-        tooltip: {
-          callbacks: {
-            label: ctx => {
-              if (ctx.dataset.label === "Avg kWh")
-                return ctx.parsed.y != null ? ` ${ctx.parsed.y.toFixed(3)} kWh` : null;
-              return ` ${ctx.parsed.y.toFixed(1)}%`;
-            }
-          }
-        }
-      },
-      scales: {
-        x: { stacked: true },
-        y: {
-          beginAtZero: true,
-          max: 100,
-          position: "left",
-          title: { display: true, text: "Renewable %" },
-          stacked: true,
-        },
-        y1: {
-          beginAtZero: true,
-          position: "right",
-          title: { display: true, text: "Avg kWh" },
-          grid: { drawOnChartArea: false },
-        },
-      }
-    }
-  });
-}
-
-function buildCFEPanel(cfe) {
-  const scoreClass = cfe.cfe_score >= 80 ? "good" : cfe.cfe_score >= 50 ? "" : "bad";
-  const periodLabel = `last ${cfe.days} days`;
-
-  document.getElementById("cfeContent").innerHTML = `
-    <div class="benchmark-grid">
-      <div class="bm-cell highlight">
-        <div class="bm-cell-label">CFE Score (${periodLabel})</div>
-        <div class="bm-cell-value">${cfe.cfe_score}%</div>
-        <div class="bm-cell-note">${cfe.matched_kwh} of ${cfe.total_kwh} kWh matched</div>
-      </div>
-      <div class="bm-cell">
-        <div class="bm-cell-label">Cleanest hour</div>
-        <div class="bm-cell-value">${cfe.cleanest_hour}</div>
-        <div class="bm-cell-note">${cfe.cleanest_renewable_pct}% renewable avg</div>
-      </div>
-      <div class="bm-cell">
-        <div class="bm-cell-label">Dirtiest hour</div>
-        <div class="bm-cell-value">${cfe.dirtiest_hour}</div>
-        <div class="bm-cell-note">${cfe.dirtiest_renewable_pct}% renewable avg</div>
-      </div>
-    </div>
-    <div>
-      <span class="bm-delta ${scoreClass}">${cfe.cfe_score}% of your consumption occurred when the grid was &ge;${cfe.cfe_threshold_pct}% renewable</span>
-    </div>
-    <p class="bm-disclaimer">
-      Based on the ${periodLabel} selected above. Hourly averages across the period.
-      24/7 Carbon-Free Energy (CFE) matching evaluates whether consumption aligns with actual renewable generation, hour by hour.
-      Unlike Guarantees of Origin (GOs), which can be traded across time and borders, CFE measures physical alignment.
-      Green bars = hours when avg renewables exceeded ${cfe.cfe_threshold_pct}%. Red bars = hours below threshold.
-    </p>
-  `;
-}
-
-
 // ── What-if simulator ────────────────────────────────────────────
 
 async function loadScenarios() {
@@ -544,25 +496,33 @@ function buildSimChart(sim) {
   if (simChart) simChart.destroy();
 
   simChart = new Chart(ctx, {
-    type: "bar",
+    type: "line",
     data: {
       labels,
       datasets: [
         {
           label: "Actual kWh",
           data: sim.daily_comparison.map(d => d.actual_kwh),
-          backgroundColor: "#2980b966",
-          borderColor: "#2980b9",
-          borderWidth: 1,
-          borderRadius: 2,
+          borderColor: "#1e3a8a",
+          backgroundColor: "#1e3a8a",
+          borderWidth: 2.5,
+          cubicInterpolationMode: "monotone",
+          tension: 0.4,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          fill: false,
         },
         {
           label: "Projected kWh",
           data: sim.daily_comparison.map(d => d.projected_kwh),
-          backgroundColor: "#27ae6066",
-          borderColor: "#27ae60",
-          borderWidth: 1,
-          borderRadius: 2,
+          borderColor: "#047857",
+          backgroundColor: "#047857",
+          borderWidth: 2.5,
+          cubicInterpolationMode: "monotone",
+          tension: 0.4,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          fill: false,
         },
       ]
     },
@@ -669,48 +629,33 @@ async function loadData(days, granularity) {
   // Secondary data — load in parallel, each can fail independently
   const results = await Promise.allSettled([
     fetchBenchmarks(days),
-    fetchCost(days),
+    fetchCost(days, activeProviderId),
     fetchCeiling(days),
-    fetchCFE(days, threshold),
+    fetchCFE(days, threshold, granularity),
+    // Always also fetch default-provider cost for delta comparison
+    activeProviderId && defaultProvider && activeProviderId !== defaultProvider.id
+      ? fetchCost(days, defaultProvider.id)
+      : Promise.resolve(null),
   ]);
 
-  const [bmResult, costResult, ceilingResult, cfeResult] = results;
+  const [bmResult, costResult, ceilingResult, cfeResult, defaultCostResult] = results;
 
   const ceiling = ceilingResult.status === "fulfilled" ? ceilingResult.value : null;
-  buildChart(cachedData, ceiling);
-  buildSummary(cachedData, ceiling);
+  cachedCFE = cfeResult.status === "fulfilled" ? cfeResult.value : null;
+  buildChart(cachedData, ceiling, cachedCFE);
+  buildSummary(cachedData, ceiling, cachedCFE);
 
   if (costResult.status === "fulfilled") {
-    buildCostPanel(costResult.value);
+    const compareWith = defaultCostResult && defaultCostResult.status === "fulfilled" ? defaultCostResult.value : null;
+    buildCostPanel(costResult.value, compareWith);
   } else {
     showError("costContent", "Failed to load cost data.");
-  }
-
-  if (cfeResult.status === "fulfilled") {
-    cachedCFE = cfeResult.value;
-    buildCFEChart(cachedCFE);
-    buildCFEPanel(cachedCFE);
-  } else {
-    showError("cfeContent", "Failed to load CFE data.");
   }
 
   if (bmResult.status === "fulfilled") {
     buildBenchmarks(bmResult.value);
   } else {
     showError("benchmarkContent", "Failed to load benchmark data.");
-  }
-}
-
-async function reloadCFE() {
-  try {
-    const threshold = getCFEThreshold();
-    const cfe = await fetchCFE(activeDays, threshold);
-    cachedCFE = cfe;
-    buildCFEChart(cfe);
-    buildCFEPanel(cfe);
-  } catch (e) {
-    showError("cfeContent", "Failed to reload CFE data.");
-    console.error("CFE reload failed:", e);
   }
 }
 
@@ -728,10 +673,37 @@ document.querySelectorAll(".gran").forEach(btn => {
   });
 });
 
-// CFE threshold change
-document.getElementById("cfeThreshold").addEventListener("change", reloadCFE);
+// CFE threshold change — reload the merged card
+document.getElementById("cfeThreshold").addEventListener("change", () => {
+  loadData(activeDays, activeGranularity);
+});
+
+// Provider dropdown
+async function initProviders() {
+  try {
+    cachedProviders = await fetchProviders();
+  } catch (e) {
+    console.error("Failed to load providers:", e);
+    return;
+  }
+  defaultProvider = cachedProviders.find(p => p.is_default) || cachedProviders[0];
+  activeProviderId = defaultProvider ? defaultProvider.id : null;
+
+  const sel = document.getElementById("providerSelect");
+  sel.innerHTML = cachedProviders.map(p => {
+    const ready = p.arbeitspreis_cent_per_kwh != null && p.grundpreis_eur_per_year != null;
+    const label = ready ? p.name : `${p.name} — TODO`;
+    const selected = p.id === activeProviderId ? " selected" : "";
+    return `<option value="${p.id}"${selected}>${label}</option>`;
+  }).join("");
+
+  sel.addEventListener("change", () => {
+    activeProviderId = sel.value || null;
+    loadData(activeDays, activeGranularity);
+  });
+}
 
 // Initial load
 renderRangeButtons();
-loadData(activeDays, activeGranularity);
+initProviders().then(() => loadData(activeDays, activeGranularity));
 loadScenarios();

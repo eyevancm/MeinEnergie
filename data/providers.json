@@ -1,0 +1,59 @@
+[
+  {
+    "id": "wien-energie-optima",
+    "name": "Wien Energie — Optima",
+    "arbeitspreis_cent_per_kwh": 13.8991,
+    "grundpreis_eur_per_year": 73.7523,
+    "is_default": true,
+    "notes": "Current contract; gross (incl. 6% Gebrauchsabgabe + 20% USt.). Excludes Netzentgelt."
+  },
+  {
+    "id": "pullstrom-pull-futura",
+    "name": "PULLSTROM — Pull Futura",
+    "arbeitspreis_cent_per_kwh": 14.6916,
+    "grundpreis_eur_per_year": 58.80,
+    "notes": "Float-Tarif (EPEX SPOT Vormonatsdurchschnitt). Source: durchblicker.at 2026-04. Net 11.55 ct + 47.2% Ökostrom (ex-water)."
+  },
+  {
+    "id": "unsere-wasserkraft-aqua-flex",
+    "name": "Unsere Wasserkraft — Aqua strom flex",
+    "arbeitspreis_cent_per_kwh": 15.9998,
+    "grundpreis_eur_per_year": 72.00,
+    "notes": "Float-Tarif (EEX Börsenpreis). Source: durchblicker.at 2026-04. Net 12.58 ct. 92% Wasserkraft."
+  },
+  {
+    "id": "montana-eco-s6162",
+    "name": "MONTANA — Strom ECO",
+    "arbeitspreis_cent_per_kwh": 32.2834,
+    "grundpreis_eur_per_year": 56.88,
+    "notes": "Preisgarantie bis 29.04.2027, 12 Monate Bindung. Source: durchblicker.at 2026-04. Net 25.38 ct. 67% Wasserkraft."
+  },
+  {
+    "id": "awattar-monthly",
+    "name": "aWATTar — MONTHLY",
+    "arbeitspreis_cent_per_kwh": 14.4130,
+    "grundpreis_eur_per_year": 69.00,
+    "notes": "Float-Tarif (EEX Future Base). Source: durchblicker.at 2026-04. Net 11.331 ct. 61% Ökostrom (solar-heavy)."
+  },
+  {
+    "id": "auri-one",
+    "name": "AURI — Auri One",
+    "arbeitspreis_cent_per_kwh": 20.1612,
+    "grundpreis_eur_per_year": 59.90,
+    "notes": "Preisgarantie 12 Monate. Source: durchblicker.at 2026-04. Net 15.85 ct. 100% Ökostrom (wind+solar, no hydro)."
+  },
+  {
+    "id": "enstroga-variopower",
+    "name": "ENSTROGA — Variopower Smaragd",
+    "arbeitspreis_cent_per_kwh": 18.4440,
+    "grundpreis_eur_per_year": 43.20,
+    "notes": "Float-Tarif (EPEX SPOT aktueller Monat). Source: durchblicker.at 2026-04. Net 14.50 ct. 93% Ökostrom (solar-heavy)."
+  },
+  {
+    "id": "eon-oekostrom-basis",
+    "name": "E.ON — ÖkoStrom Basis",
+    "arbeitspreis_cent_per_kwh": 29.8920,
+    "grundpreis_eur_per_year": 64.80,
+    "notes": "Preisgarantie bis 30.04.2027, 12 Monate Bindung. Source: durchblicker.at 2026-04. Net 23.50 ct. 100% Wasserkraft."
+  }
+]

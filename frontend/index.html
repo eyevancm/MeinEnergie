@@ -15,10 +15,10 @@
 
   <main>
 
-    <!-- Consumption / CO2 / Cost chart card -->
+    <!-- Consumption + 24/7 CFE match -->
     <section class="card">
       <div class="card-header">
-        <h2>Electricity consumption</h2>
+        <h2>Consumption &amp; clean energy match</h2>
         <div class="controls">
           <div class="control-group">
             <button class="gran active" data-gran="daily">Day</button>
@@ -30,20 +30,7 @@
             <button class="btn" data-days="30">30d</button>
             <button class="btn" data-days="90">90d</button>
           </div>
-        </div>
-      </div>
-      <div class="chart-wrap">
-        <canvas id="consumptionChart"></canvas>
-      </div>
-      <div class="summary" id="summary"></div>
-    </section>
-
-    <!-- 24/7 CFE green score -->
-    <section class="card" id="cfeCard">
-      <div class="card-header">
-        <h2>24/7 Carbon-Free Energy score</h2>
-        <div class="controls">
-          <label class="threshold-label">Renewable threshold:
+          <label class="threshold-label">CFE ≥
             <select id="cfeThreshold" class="threshold-select">
               <option value="50">50%</option>
               <option value="60">60%</option>
@@ -55,9 +42,16 @@
         </div>
       </div>
       <div class="chart-wrap">
-        <canvas id="cfeChart"></canvas>
+        <canvas id="consumptionChart"></canvas>
       </div>
-      <div id="cfeContent" class="benchmark-loading">Loading…</div>
+      <div class="summary" id="summary"></div>
+      <p class="bm-disclaimer" id="cfeDisclaimer"></p>
+    </section>
+
+    <!-- Benchmark card -->
+    <section class="card" id="benchmarkCard">
+      <h2>How does your household compare?</h2>
+      <div id="benchmarkContent" class="benchmark-loading">Loading…</div>
     </section>
 
     <!-- What-if simulator -->
@@ -74,17 +68,29 @@
 
     <!-- Provider bill card -->
     <section class="card" id="costCard">
-      <h2>Provider bill estimate</h2>
+      <div class="card-header">
+        <h2>Provider bill estimate</h2>
+        <div class="controls">
+          <label class="threshold-label">Provider
+            <select id="providerSelect" class="threshold-select">
+              <option value="">Loading…</option>
+            </select>
+          </label>
+        </div>
+      </div>
       <div id="costContent" class="benchmark-loading">Loading…</div>
     </section>
 
-    <!-- Benchmark card -->
-    <section class="card" id="benchmarkCard">
-      <h2>How does your household compare?</h2>
-      <div id="benchmarkContent" class="benchmark-loading">Loading…</div>
-    </section>
-
   </main>
+
+    <footer>
+    <span class="footer-grade">EcoIndex A (85.67)</span>
+    <span class="footer-sep">&middot;</span> 0.59 gCO&#8322;/visit
+    <span class="footer-sep">&middot;</span> 107 KB
+    <span class="footer-sep">&middot;</span> 185 DOM
+    <span class="footer-sep">&middot;</span> 10 req
+    <span class="footer-sep">&middot;</span> <span style="opacity:0.6">Measured 10 Apr 2026</span>
+  </footer>
 
   <script src="/static/js/app.js"></script>
 </body>

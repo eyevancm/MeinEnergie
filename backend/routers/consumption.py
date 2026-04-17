@@ -14,7 +14,7 @@ from backend.db import get_readings, get_grid_intensity
 from backend.config import ENTSOE_ZONE
 from backend.state import state
 from backend.services.carbon import annotate_with_co2, GRID_GCO2_PER_KWH
-from backend.services.cost import annotate_with_cost, get_period_cost_summary
+from backend.services.cost import annotate_with_cost, get_period_cost_summary, load_providers, resolve_rates
 from backend.services.benchmarks import get_benchmark_summary
 from backend.services.simulator import get_scenarios, run_simulation
 
@@ -105,13 +105,30 @@ def get_raw_consumption(date: str = Query(description="Date in YYYY-MM-DD format
 
 
 @router.get("/cost")
-def get_cost_summary(days: int = Query(default=30, ge=1, le=365)):
+def get_cost_summary(
+    days: int = Query(default=30, ge=1, le=365),
+    provider_id: str | None = Query(default=None),
+):
     """Full cost breakdown: Arbeitspreis + Grundpreis = provider bill."""
     readings = _fetch_readings(days)
     daily = _aggregate(readings, Granularity.daily)
-    result = get_period_cost_summary(daily)
-    log.info("GET /cost days=%d total_eur=%.2f", days, result.get("total_eur", 0))
+    ap, gp, name = resolve_rates(provider_id)
+    result = get_period_cost_summary(
+        daily,
+        tariff_cent_per_kwh=ap,
+        grundpreis_eur_per_year=gp,
+        provider_id=provider_id,
+        provider_name=name,
+    )
+    log.info("GET /cost days=%d provider=%s total=%.2f",
+             days, provider_id or "default", result["provider_bill_eur"])
     return result
+
+
+@router.get("/providers")
+def get_providers():
+    """List available provider tariffs for the cost card dropdown."""
+    return load_providers()
 
 
 @router.get("/grid-intensity")
@@ -211,16 +228,19 @@ def get_carbon_ceiling(days: int = Query(default=30, ge=1, le=365)):
 def get_cfe_score(
     days: int = Query(default=30, ge=7, le=365),
     threshold: int = Query(default=80, ge=10, le=100),
+    granularity: Granularity = Query(default=Granularity.daily),
 ):
     """
     24/7 Carbon-Free Energy score.
     Evaluates hourly alignment between consumption and grid renewable generation.
+    Returns overall metrics, a 24h-of-day profile, and a per-bucket series
+    (matched vs total kWh) aligned to the requested granularity.
     """
     date_to = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     date_from = date_to - timedelta(days=days)
     fmt = "%Y-%m-%dT%H:%M:%S"
 
-    readings = _fetch_readings(days)
+    readings = _fetch_readings(days, granularity)
     intensity_rows = get_grid_intensity(ENTSOE_ZONE, date_from.strftime(fmt), date_to.strftime(fmt))
 
     # Build lookups: hour_utc -> renewable_pct, gco2_per_kwh
@@ -228,14 +248,17 @@ def get_cfe_score(
 
     # Aggregate consumption by hour
     hourly_kwh: dict[str, float] = {}
+    hour_to_date: dict[str, str] = {}
     for r in readings:
         hour_key = r["zeit_von"][:13] + ":00:00"
         hourly_kwh[hour_key] = hourly_kwh.get(hour_key, 0) + r["wh"] / 1000
+        hour_to_date[hour_key] = r["zeit_von"][:10]
 
-    # Calculate CFE metrics
+    # Calculate CFE metrics + per-bucket series
     cfe_threshold = threshold
     matched_kwh = 0.0
     total_kwh = 0.0
+    bucketed: dict[str, dict[str, float]] = {}
 
     for hour, kwh in hourly_kwh.items():
         grid = grid_by_hour.get(hour)
@@ -243,8 +266,23 @@ def get_cfe_score(
             continue
         renewable_pct = grid.get("renewable_pct", 0)
         total_kwh += kwh
+
+        bucket = _bucket_key(hour_to_date[hour], granularity)
+        slot = bucketed.setdefault(bucket, {"total_kwh": 0.0, "matched_kwh": 0.0})
+        slot["total_kwh"] += kwh
+
         if renewable_pct >= cfe_threshold:
             matched_kwh += kwh
+            slot["matched_kwh"] += kwh
+
+    bucketed_series = [
+        {
+            "date": key,
+            "total_kwh": round(v["total_kwh"], 3),
+            "matched_kwh": round(v["matched_kwh"], 3),
+        }
+        for key, v in sorted(bucketed.items())
+    ]
 
     cfe_score = round(matched_kwh / total_kwh * 100, 1) if total_kwh > 0 else 0
 
@@ -287,9 +325,11 @@ def get_cfe_score(
         "dirtiest_hour": dirtiest["label"],
         "dirtiest_renewable_pct": dirtiest["avg_renewable_pct"],
         "hourly_profile": hourly_profile,
+        "bucketed": bucketed_series,
+        "granularity": granularity.value,
     }
-    log.info("GET /carbon/cfe-score days=%d threshold=%d%% score=%.1f%%",
-             days, threshold, cfe_score)
+    log.info("GET /carbon/cfe-score days=%d gran=%s threshold=%d%% score=%.1f%%",
+             days, granularity.value, threshold, cfe_score)
     return result
 
 

@@ -1,0 +1,37 @@
+{
+  "_description": "App sustainability footprint. Updated manually after running ecoindex-cli and greenframe analyze.",
+  "measurements": [
+    {
+      "date": "2026-03-23",
+      "ecoindex": {
+        "score": 87.52,
+        "grade": "A",
+        "co2_g": 1.25,
+        "water_cl": 1.87,
+        "requests": 11,
+        "size_kb": 113,
+        "dom": 179
+      },
+      "greenframe": {
+        "dashboard_co2_mg": 14.6,
+        "simulator_co2_mg": 30.8
+      }
+    },
+    {
+      "date": "2026-04-10",
+      "ecoindex": {
+        "score": 85.67,
+        "grade": "A",
+        "co2_g": 0.59,
+        "water_cl": 0.85,
+        "requests": 10,
+        "size_kb": 107.49,
+        "dom": 185
+      },
+      "greenframe": {
+        "dashboard_co2_mg": 14.782,
+        "simulator_co2_mg": 30.599
+      }
+    }
+  ]
+}

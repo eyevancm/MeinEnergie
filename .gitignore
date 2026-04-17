@@ -5,5 +5,9 @@ __pycache__/
 *.db
 .DS_Store
 data/.wn_tokens.json
+# Contains real consumption data + Zählpunkt when imported from Wiener Netze.
+# Generate a synthetic version locally: python3 data/generate_mock.py
+data/mock_consumption.json
+node_modules/
 References/
 Documentation/
