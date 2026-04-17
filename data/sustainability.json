@@ -32,6 +32,22 @@
         "dashboard_co2_mg": 14.782,
         "simulator_co2_mg": 30.599
       }
+    },
+    {
+      "date": "2026-04-17",
+      "ecoindex": {
+        "score": 85.39,
+        "grade": "A",
+        "co2_g": 0.6,
+        "water_cl": 0.86,
+        "requests": 11,
+        "size_kb": 113.22,
+        "dom": 183
+      },
+      "greenframe": {
+        "dashboard_co2_mg": 14.768,
+        "simulator_co2_mg": 30.623
+      }
     }
   ]
 }
