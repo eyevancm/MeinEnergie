@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;background:#fafafa;font-family:"Hind Madurai",sans-serif;padding:20px;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+  .tag{font-family:Montserrat;font-weight:600;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:6px;height:6px;border-radius:50%;}
+  .lbl{font-family:Montserrat;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);width:90px;font-weight:600;}
+  .delta{font-family:'Hind Madurai';font-size:13px;font-weight:500;padding:3px 9px;border-radius:4px;display:inline-block;}
+</style></head>
+<body>
+  <div class="row"><span class="lbl">Grid signal</span>
+    <span class="tag" style="background:#f2fdfd;color:#2e5758;"><span class="dot" style="background:#449d9e"></span>GREEN · CLEAN HOURS</span>
+    <span class="tag" style="background:#fff5f0;color:#9c2c00;"><span class="dot" style="background:#ff7b47"></span>AMBER</span>
+    <span class="tag" style="background:#fbf2f2;color:#6c1e2d;"><span class="dot" style="background:#c63253"></span>RED · PEAK</span>
+  </div>
+  <div class="row"><span class="lbl">Domain</span>
+    <span class="tag" style="background:#f2fdfd;color:#3d8283;">ELECTRICITY</span>
+    <span class="tag" style="background:#f1fbff;color:#245170;">TRANSPORT</span>
+    <span class="tag" style="background:#fff5f0;color:#c33200;">HEATING</span>
+  </div>
+  <div class="row"><span class="lbl">Event</span>
+    <span class="tag" style="background:#efecf0;color:#504057;">LIFE EVENT · 12 APR</span>
+    <span class="tag" style="background:#efecf0;color:#504057;">PV INSTALLED</span>
+  </div>
+  <div class="row"><span class="lbl">Delta</span>
+    <span class="delta" style="background:#d9f9f9;color:#2e5758">−12% vs Vienna avg</span>
+    <span class="delta" style="background:#f8e3e5;color:#6c1e2d">+38% vs 2040 target</span>
+    <span class="delta" style="background:#def4ff;color:#245170">2 negative-price hours</span>
+  </div>
+</body></html>

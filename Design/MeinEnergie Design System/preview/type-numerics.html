@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;background:#fafafa;font-family:"Hind Madurai",sans-serif;color:var(--fg-1);}
+  .wrap{padding:24px;display:flex;flex-direction:column;gap:22px;}
+  .row{display:flex;align-items:baseline;gap:20px;}
+  .label{font-family:Montserrat;font-weight:600;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-3);width:92px;flex-shrink:0;}
+  .unit{font-family:'Hind Madurai';font-weight:400;font-size:15px;color:var(--fg-3);margin-left:6px;}
+  .meta{font-family:'Hind Madurai';font-size:12px;color:var(--fg-3);margin-left:auto;white-space:nowrap;}
+  .hero{font-family:Montserrat;font-weight:400;font-size:60px;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:.95;color:var(--sea-serpent-800);}
+  .big{font-family:Montserrat;font-weight:600;font-size:44px;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;line-height:1;color:var(--fg-1);}
+  .stat{font-family:Montserrat;font-weight:600;font-size:24px;font-variant-numeric:tabular-nums;color:var(--fg-1);}
+  .small{font-family:Montserrat;font-weight:500;font-size:14px;font-variant-numeric:tabular-nums;color:var(--fg-2);}
+  .code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--nymph-50);padding:2px 8px;border-radius:4px;color:var(--nymph-800);}
+</style></head>
+<body><div class="wrap">
+  <div class="row"><span class="label">Display hero</span>
+    <span class="hero">1,689</span>
+    <span class="unit" style="font-size:17px">kgCO₂/year</span>
+    <span class="meta">Montserrat · 60/400 · −0.02em · tabular</span></div>
+  <div class="row"><span class="label">Num hero</span>
+    <span class="big">487</span><span class="unit">kgCO₂ · electricity</span>
+    <span class="meta">Montserrat · 44/600 · tabular</span></div>
+  <div class="row"><span class="label">Num stat</span>
+    <span class="stat">−12%</span><span class="unit">vs Vienna avg</span>
+    <span class="stat" style="margin-left:24px">+38%</span><span class="unit">vs 2040 target</span>
+    <span class="meta">Montserrat · 24/600 · tabular</span></div>
+  <div class="row"><span class="label">Num small</span>
+    <span class="small">8.4</span><span class="unit" style="font-size:12px">kWh today</span>
+    <span class="small" style="margin-left:20px">0.148</span><span class="unit" style="font-size:12px">kW base load</span>
+    <span class="meta">Montserrat · 14/500 · tabular</span></div>
+  <div class="row"><span class="label">Code</span>
+    <span class="code">GET /api/consumption?days=14</span>
+    <span class="meta">SF Mono · 13</span></div>
+</div></body></html>

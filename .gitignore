@@ -11,3 +11,6 @@ data/mock_consumption.json
 node_modules/
 References/
 Documentation/
+frontend/dist/
+test-results/
+**/.claude/settings.local.json

@@ -1,0 +1,42 @@
+@import url("https://fonts.googleapis.com/css2?family=Tangerine:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Hind+Madurai:wght@300;400;500;600;700&display=swap");
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Hind Madurai", "Segoe UI", sans-serif;
+  font-size: 14px;
+  color: #171717;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Design system CSS variables */
+:root {
+  --sea-serpent-50:  #f2fdfd;
+  --sea-serpent-100: #d9f9f9;
+  --sea-serpent-200: #b5f3f3;
+  --sea-serpent-400: #6dd8d8;
+  --sea-serpent-500: #449d9e;
+  --sea-serpent-600: #3d8283;
+  --sea-serpent-700: #346969;
+  --sea-serpent-900: #1a3738;
+
+  --cerulean-50:  #f1fbff;
+  --cerulean-500: #3a8cc7;
+  --cerulean-700: #245170;
+
+  --tangerine-50:  #fff5f0;
+  --tangerine-500: #ed4200;
+  --tangerine-700: #c33200;
+
+  --brand-red: #DA121A;
+
+  --neutral-50:  #fafafa;
+  --neutral-100: #f5f5f5;
+  --neutral-200: #e5e5e5;
+  --neutral-400: #a1a1a1;
+  --neutral-500: #7a7a7a;
+  --neutral-600: #525252;
+  --neutral-700: #404040;
+  --neutral-900: #171717;
+}

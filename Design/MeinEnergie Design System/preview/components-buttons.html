@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;background:#fafafa;font-family:"Hind Madurai",sans-serif;padding:20px;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+  .btn{font-family:Montserrat;font-weight:600;font-size:12px;letter-spacing:.10em;text-transform:uppercase;border:none;padding:10px 18px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+  .primary{background:#3d8283;color:#fff;box-shadow:0 7px 16px rgba(61,130,131,0.22);}
+  .primary:hover{background:#346969;}
+  .secondary{background:#fff;color:#404040;border:1px solid #d4d4d4;}
+  .secondary:hover{border-color:#7a7a7a;}
+  .minimal{background:transparent;color:#3d8283;}
+  .minimal:hover{background:#f2fdfd;}
+  .danger{background:#a32642;color:#fff;}
+  .disabled{background:#f5f5f5;color:#a1a1a1;cursor:not-allowed;}
+  .small{padding:6px 12px;font-size:11px;}
+  .lbl{font-family:Montserrat;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);width:80px;font-weight:600;}
+</style></head>
+<body>
+  <div class="row"><span class="lbl">Primary</span>
+    <button class="btn primary">VIEW DETAILS</button>
+    <button class="btn primary">＋ LOG EVENT</button>
+    <button class="btn primary small">RUN</button></div>
+  <div class="row"><span class="lbl">Secondary</span>
+    <button class="btn secondary">CANCEL</button>
+    <button class="btn secondary">EXPORT CSV</button></div>
+  <div class="row"><span class="lbl">Minimal</span>
+    <button class="btn minimal">LEARN MORE →</button></div>
+  <div class="row"><span class="lbl">Danger</span>
+    <button class="btn danger">DELETE EVENT</button>
+    <span class="lbl" style="margin-left:20px">Disabled</span>
+    <button class="btn disabled">RUN SIMULATION</button></div>
+</body></html>

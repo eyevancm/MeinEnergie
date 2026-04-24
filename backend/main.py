@@ -8,6 +8,7 @@ from pathlib import Path
 from backend.db import init_db
 from backend.loader import load_data
 from backend.routers import consumption, workshop
+from backend.routers import profile, prices, grid_signal, emissions, events
 from backend.state import state
 
 logging.basicConfig(
@@ -29,6 +30,11 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="MeinEnergie", lifespan=lifespan)
 app.include_router(consumption.router)
 app.include_router(workshop.router)  # Dynatrace workshop — remove after
+app.include_router(profile.router)
+app.include_router(prices.router)
+app.include_router(grid_signal.router)
+app.include_router(emissions.router)
+app.include_router(events.router)
 
 # Serve frontend static files
 frontend_path = Path(__file__).parent.parent / "frontend"

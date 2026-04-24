@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;background:#fafafa;font-family:"Hind Madurai",sans-serif;}
+  .wrap{padding:28px;display:flex;gap:18px;justify-content:center;}
+  .domain{display:flex;flex-direction:column;align-items:center;gap:10px;width:180px;padding:18px 10px;border-radius:12px;background:#fff;border:1px solid #e5e5e5;}
+  .puck{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;}
+  .puck svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+  .lbl{font-family:Montserrat;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--fg-1);}
+  .hex{font-family:ui-monospace;font-size:11px;color:var(--fg-3);}
+</style></head>
+<body><div class="wrap">
+  <div class="domain">
+    <div class="puck" style="background:#449d9e"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 H11 L10 22 L20 10 H13 Z"/></svg></div>
+    <div class="lbl">Electricity</div><div class="hex">sea-serpent-600 · #449d9e</div></div>
+  <div class="domain">
+    <div class="puck" style="background:#64526c"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 12h16M8 18l-2 3M16 18l2 3"/><circle cx="8.5" cy="15" r="1"/><circle cx="15.5" cy="15" r="1"/></svg></div>
+    <div class="lbl">Transport</div><div class="hex">nymph-600 · #64526c</div></div>
+  <div class="domain">
+    <div class="puck" style="background:#ed4200"><svg viewBox="0 0 24 24"><path d="M12 2 C13 8 18 9 16 15 C15 18 13 19 12 19 C11 19 9 18 8 15 C6 9 11 8 12 2 Z"/></svg></div>
+    <div class="lbl">Heating</div><div class="hex">orange-600 · #ed4200</div></div>
+</div></body></html>

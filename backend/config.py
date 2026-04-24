@@ -23,3 +23,4 @@ GRUNDPREIS_EUR_PER_YEAR = float(os.getenv("GRUNDPREIS_EUR_PER_YEAR", "73.7523"))
 ENTSOE_API_TOKEN = os.getenv("ENTSOE_API_TOKEN")
 ENTSOE_ZONE = "10YAT-APG------L"  # Austria
 USE_MOCK_GRID_DATA = os.getenv("USE_MOCK_GRID_DATA", "true").lower() == "true"
+USE_MOCK_PRICE_DATA = os.getenv("USE_MOCK_PRICE_DATA", "true").lower() == "true"

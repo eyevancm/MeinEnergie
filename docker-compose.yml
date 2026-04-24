@@ -43,7 +43,7 @@ services:
       - oneagent_storage:/mnt/volume_storage_mount
     environment:
       - ONEAGENT_ENABLE_VOLUME_STORAGE=true
-      - ONEAGENT_INSTALLER_SCRIPT_URL=https://wtz42855.live.dynatrace.com/api/v1/deployment/installer/agent/unix/default/latest?arch=arm
+      - ONEAGENT_INSTALLER_SCRIPT_URL=https://nhj04958.live.dynatrace.com/api/v1/deployment/installer/agent/unix/default/latest?arch=arm
       - ONEAGENT_INSTALLER_DOWNLOAD_TOKEN=${DT_PAAS_TOKEN}
 
   app:
@@ -56,10 +56,6 @@ services:
       # Override: keep mock consumption but fetch live grid data for Smartscape
       - USE_MOCK_DATA=true
       - USE_MOCK_GRID_DATA=false
-      # Pass connection info so the code module knows where to send spans
-      - DT_TENANT=${DT_TENANT}
-      - DT_TENANTTOKEN=${DT_TENANTTOKEN}
-      - DT_CONNECTION_POINT=${DT_CONNECTION_POINT}
     depends_on:
       - oneagent
 

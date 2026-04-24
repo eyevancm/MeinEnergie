@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;background:#fafafa;font-family:"Hind Madurai",sans-serif;padding:20px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .cell{background:rgba(64,172,242,0.10);border-radius:10px;padding:16px;border:1px solid #256087;}
+  .cell.hl{box-shadow:0 0 0 2px rgba(37,96,135,0.18);}
+  .lbl{font-family:Montserrat;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#404040;font-weight:600;margin-bottom:8px;}
+  .val{font-family:Montserrat;font-weight:600;font-size:28px;font-variant-numeric:tabular-nums;color:#171717;line-height:1;}
+  .unit{font-family:'Hind Madurai';font-size:13px;color:#525252;margin-left:4px;font-weight:400;}
+  .note{font-family:'Hind Madurai';font-size:12px;color:#525252;margin-top:6px;}
+</style></head>
+<body>
+  <div class="grid">
+    <div class="cell hl">
+      <div class="lbl">Your household</div>
+      <div><span class="val">2,840</span><span class="unit">kWh/year</span></div>
+      <div class="note">3-person household, annualised</div>
+    </div>
+    <div class="cell">
+      <div class="lbl">Vienna average</div>
+      <div><span class="val">3,230</span><span class="unit">kWh/year</span></div>
+      <div class="note">3-person, E-Control −15%</div>
+    </div>
+    <div class="cell">
+      <div class="lbl">2040 target</div>
+      <div><span class="val">2,060</span><span class="unit">kWh/year</span></div>
+      <div class="note">Smart City Wien trajectory</div>
+    </div>
+  </div>
+</body></html>

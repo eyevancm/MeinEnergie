@@ -1,0 +1,391 @@
+/* ==========================================================================
+   MeinEnergie — Colors & Type
+   Single source of truth for tokens. Harmonized from Style-system.md
+   (authoritative) with the v1 app's data-viz palette and the Figma-derived
+   neutral scale.
+   ========================================================================== */
+
+/* ------- Fonts ------- */
+/* Tangerine — special display (brand moments, hero numbers, warm accents)
+   Montserrat — headings, ALL CAPS (self-hosted TTFs in /fonts)
+   Hind Madurai — body copy (self-hosted TTFs in /fonts) */
+@import url("https://fonts.googleapis.com/css2?family=Tangerine:wght@400;700&display=swap");
+
+/* Montserrat — self-hosted (full weight range + italics) */
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 100; font-display: swap; src: url("fonts/Montserrat-Thin.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 100; font-display: swap; src: url("fonts/Montserrat-ThinItalic.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 200; font-display: swap; src: url("fonts/Montserrat-ExtraLight.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 200; font-display: swap; src: url("fonts/Montserrat-ExtraLightItalic.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 300; font-display: swap; src: url("fonts/Montserrat-Light.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 300; font-display: swap; src: url("fonts/Montserrat-LightItalic.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/Montserrat-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/Montserrat-Italic.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/Montserrat-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 500; font-display: swap; src: url("fonts/Montserrat-MediumItalic.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/Montserrat-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 600; font-display: swap; src: url("fonts/Montserrat-SemiBoldItalic.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/Montserrat-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 700; font-display: swap; src: url("fonts/Montserrat-BoldItalic.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/Montserrat-ExtraBold.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 800; font-display: swap; src: url("fonts/Montserrat-ExtraBoldItalic.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 900; font-display: swap; src: url("fonts/Montserrat-Black.ttf") format("truetype"); }
+@font-face { font-family: "Montserrat"; font-style: italic; font-weight: 900; font-display: swap; src: url("fonts/Montserrat-BlackItalic.ttf") format("truetype"); }
+
+/* Hind Madurai — self-hosted */
+@font-face {
+  font-family: "Hind Madurai";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("fonts/HindMadurai-Light.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Hind Madurai";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/HindMadurai-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Hind Madurai";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/HindMadurai-Medium.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Hind Madurai";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/HindMadurai-SemiBold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Hind Madurai";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/HindMadurai-Bold.ttf") format("truetype");
+}
+
+:root {
+  /* ============================================================
+     BRAND COLOR SCALES
+     ============================================================ */
+
+  /* sea-serpent — primary teal. "Clean energy", matched consumption,
+     the color of the product itself. blend of teal(53%) + cyan(47%) @ 700 */
+  --sea-serpent-50:  #f2fdfd;
+  --sea-serpent-100: #d9f9f9;
+  --sea-serpent-200: #b5f3f3;
+  --sea-serpent-300: #87e9ea;
+  --sea-serpent-400: #5ed4d6;
+  --sea-serpent-500: #52bdbf;
+  --sea-serpent-600: #449d9e;
+  --sea-serpent-700: #3d8283; /* brand anchor */
+  --sea-serpent-800: #346969;
+  --sea-serpent-900: #2e5758;
+  --sea-serpent-950: #1a3738;
+
+  /* cranberry-splash — danger, carbon-heavy hours, over-budget.
+     red(56%) + rose(44%) @ 900 */
+  --cranberry-splash-50:  #fbf2f2;
+  --cranberry-splash-100: #f8e3e5;
+  --cranberry-splash-200: #f4cccf;
+  --cranberry-splash-300: #eea6ad;
+  --cranberry-splash-400: #e57281;
+  --cranberry-splash-500: #db4c66;
+  --cranberry-splash-600: #c63253;
+  --cranberry-splash-700: #a32642;
+  --cranberry-splash-800: #842036;
+  --cranberry-splash-900: #6c1e2d; /* brand anchor */
+  --cranberry-splash-950: #3a0c15;
+
+  /* cerulean — information, cost, wholesale price, civic/policy context.
+     cyan(55%) + sky(45%) @ 900 */
+  --cerulean-50:  #f1fbff;
+  --cerulean-100: #def4ff;
+  --cerulean-200: #bee9ff;
+  --cerulean-300: #8cd8ff;
+  --cerulean-400: #56c1ff;
+  --cerulean-500: #40acf2;
+  --cerulean-600: #2b8dca;
+  --cerulean-700: #2572a4;
+  --cerulean-800: #256087;
+  --cerulean-900: #245170; /* brand anchor */
+  --cerulean-950: #15354b;
+
+  /* nymph-s-delight — lilac/mauve neutral accent, used for secondary
+     surfaces, quiet backgrounds, and "life event" markers.
+     slate(63%) + fuchsia(37%) @ 300 */
+  --nymph-50:  #f7f6f8;
+  --nymph-100: #efecf0;
+  --nymph-200: #ddd7e0;
+  --nymph-300: #c3b9c8; /* brand anchor */
+  --nymph-400: #9e8ea6;
+  --nymph-500: #7e6b87;
+  --nymph-600: #64526c;
+  --nymph-700: #504057;
+  --nymph-800: #3a2d40;
+  --nymph-900: #2a202f;
+  --nymph-950: #150d19;
+
+  /* lucky-grey — workhorse neutral, text, borders, background ramps */
+  --grey-50:  #fafafa;
+  --grey-100: #f5f5f5;
+  --grey-200: #e5e5e5;
+  --grey-300: #d4d4d4;
+  --grey-400: #a1a1a1;
+  --grey-500: #7a7a7a; /* brand anchor */
+  --grey-600: #525252;
+  --grey-700: #404040;
+  --grey-800: #262626;
+  --grey-900: #171717;
+  --grey-950: #0a0a0a;
+
+  /* vivid-orange — action, warning, carbon intensity high, peak hours.
+     orange(70%) + red(30%) @ 500 */
+  --orange-50:  #fff5f0;
+  --orange-100: #ffe7dd;
+  --orange-200: #ffceba;
+  --orange-300: #ffac8a;
+  --orange-400: #ff7b47;
+  --orange-500: #ff5c00; /* brand anchor */
+  --orange-600: #ed4200;
+  --orange-700: #c33200;
+  --orange-800: #9c2c00;
+  --orange-900: #7d2a02;
+  --orange-950: #431301;
+
+  /* ============================================================
+     SEMANTIC TOKENS
+     ============================================================ */
+
+  /* surfaces */
+  --bg-app:         var(--grey-50);
+  --bg-surface:     #ffffff;
+  --bg-surface-alt: var(--grey-100);
+  --bg-muted:       var(--nymph-50);
+  --bg-inverse:     var(--cerulean-900);
+
+  /* text */
+  --fg-1: var(--grey-900);   /* strongest — headings, key numbers */
+  --fg-2: var(--grey-700);   /* body copy */
+  --fg-3: var(--grey-500);   /* secondary — labels, captions */
+  --fg-4: var(--grey-400);   /* placeholder, disabled */
+  --fg-on-color: #ffffff;
+
+  /* borders / lines */
+  --border-subtle:  var(--grey-200);
+  --border-default: var(--grey-300);
+  --border-strong:  var(--grey-500);
+
+  /* brand / interactive */
+  --brand:           var(--sea-serpent-700);
+  --brand-hover:     var(--sea-serpent-800);
+  --brand-active:    var(--sea-serpent-900);
+  --brand-subtle-bg: var(--sea-serpent-50);
+  --brand-on:        #ffffff;
+
+  /* status / semantic */
+  --success:        var(--sea-serpent-700);
+  --success-bg:     var(--sea-serpent-50);
+  --warning:        var(--orange-500);
+  --warning-bg:     var(--orange-50);
+  --danger:         var(--cranberry-splash-700);
+  --danger-bg:      var(--cranberry-splash-50);
+  --info:           var(--cerulean-700);
+  --info-bg:        var(--cerulean-50);
+
+  /* domain accents — for the three energy domains */
+  --domain-electricity: var(--sea-serpent-700);
+  --domain-transport:   var(--cerulean-700);
+  --domain-heating:     var(--orange-500);
+
+  /* data viz — chart series, grid signal, etc. */
+  --viz-consumption:  var(--grey-500);
+  --viz-matched:      var(--sea-serpent-600);
+  --viz-co2:          var(--orange-500);
+  --viz-cost:         var(--cerulean-700);
+  --viz-target:       var(--sea-serpent-700);
+  --viz-you:          var(--cerulean-700);
+  --viz-avg:          var(--nymph-400);
+
+  /* grid signal (traffic light) */
+  --signal-green:  var(--sea-serpent-600);
+  --signal-amber:  var(--orange-400);
+  --signal-red:    var(--cranberry-splash-600);
+
+  /* ============================================================
+     SPACING / RADIUS / SHADOWS
+     ============================================================ */
+
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* shadows — adapted from figma "general shadows" spec,
+     re-tinted so they sit on warm off-white, not purple-black. */
+  --shadow-1: 0 1px 2px rgba(26, 55, 56, 0.06);
+  --shadow-2: 0 2px 6px rgba(26, 55, 56, 0.08);
+  --shadow-3: 0 4px 12px rgba(26, 55, 56, 0.10);
+  --shadow-4: 0 8px 24px rgba(26, 55, 56, 0.12);
+  --shadow-5: 0 16px 40px rgba(26, 55, 56, 0.14);
+  /* brand-tinted lift for primary buttons / promoted cards */
+  --shadow-brand: 0 7px 16px rgba(61, 130, 131, 0.22);
+
+  /* ============================================================
+     TYPOGRAPHY FAMILIES & BASE
+     ============================================================ */
+
+  --font-display: "Tangerine", "Brush Script MT", cursive;
+  --font-heading: "Montserrat", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-body:    "Hind Madurai", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-mono:    ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+
+  /* text sizing scale */
+  --text-xs:   12px;
+  --text-sm:   13px;
+  --text-base: 15px;
+  --text-md:   17px;
+  --text-lg:   20px;
+  --text-xl:   24px;
+  --text-2xl:  32px;
+  --text-3xl:  44px;
+  --text-4xl:  60px;
+  --text-5xl:  88px;
+}
+
+/* ============================================================
+   SEMANTIC TYPE CLASSES
+   Heading stack: Montserrat + ALL CAPS + letter-spacing
+   Display stack: Tangerine (warm, handwritten, used sparingly
+   for hero numerals and "human" moments)
+   ============================================================ */
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.h1, h1.meine {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+  margin: 0;
+}
+.h2, h2.meine {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+  margin: 0;
+}
+.h3, h3.meine {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+  margin: 0;
+}
+.h4, h4.meine {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-md);
+  line-height: 1.25;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+  margin: 0;
+}
+.eyebrow {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.p, p.meine, body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+.p-lead {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+.p-small, small.meine {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+.caption {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.display-hero {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 96px;
+  line-height: 1;
+  color: var(--fg-1);
+}
+.num-hero {
+  /* For big kWh / kgCO₂ numbers on cards. Tabular figures. */
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-3xl);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-1);
+}
+.num-stat {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-1);
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background: var(--bg-muted);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  color: var(--nymph-800);
+}

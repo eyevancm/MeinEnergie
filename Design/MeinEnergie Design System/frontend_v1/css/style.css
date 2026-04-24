@@ -1,0 +1,217 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f0f2f5;
+  color: #1a1a1a;
+}
+
+header {
+  background: #1a5276;
+  color: white;
+  padding: 1.25rem 2rem;
+}
+header h1 { margin: 0; font-size: 1.5rem; }
+header p  { margin: 0.2rem 0 0; font-size: 0.9rem; opacity: 0.8; }
+
+main {
+  padding: 1.5rem 2rem;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-auto-flow: row;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; }
+}
+
+/* ── Cards ── */
+.card {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.card h2 { margin: 0 0 1rem; font-size: 1.05rem; }
+
+/* ── Chart card header ── */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ── Controls ── */
+.controls { display: flex; gap: 0.6rem; align-items: center; }
+.control-group { display: flex; gap: 0; border: 1px solid #ddd; border-radius: 5px; overflow: hidden; }
+
+.btn, .gran {
+  padding: 0.3rem 0.7rem;
+  border: none;
+  background: white;
+  cursor: pointer;
+  font-size: 0.82rem;
+  border-right: 1px solid #ddd;
+}
+.btn:last-child, .gran:last-child { border-right: none; }
+.btn.active, .gran.active { background: #1a5276; color: white; }
+
+/* ── Threshold selector ── */
+.threshold-label { font-size: 0.82rem; color: #555; display: flex; align-items: center; gap: 0.4rem; }
+.threshold-select {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 0.82rem;
+  background: white;
+}
+
+/* ── Chart ── */
+.chart-wrap { position: relative; height: 260px; }
+
+/* ── Summary stats row ── */
+.summary {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eee;
+}
+.stat { display: flex; flex-direction: column; }
+.stat-label { color: #666; font-size: 0.78rem; margin-bottom: 0.15rem; }
+.stat-value { font-size: 1.25rem; font-weight: 600; }
+.stat-unit  { font-size: 0.78rem; color: #888; font-weight: normal; }
+
+/* ── Benchmark card ── */
+.benchmark-loading { color: #888; font-size: 0.9rem; }
+.card-error { color: #c0392b; font-size: 0.88rem; padding: 0.5rem 0; }
+
+.benchmark-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.bm-cell {
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+.bm-cell-label { font-size: 0.78rem; color: #666; margin-bottom: 0.3rem; }
+.bm-cell-value { font-size: 1.3rem; font-weight: 600; }
+.bm-cell-unit  { font-size: 0.78rem; color: #888; }
+.bm-cell-note  { font-size: 0.75rem; color: #888; margin-top: 0.2rem; }
+
+.bm-cell.highlight { background: #eaf4fb; border: 1px solid #aed6f1; }
+
+.bm-bar-wrap { margin-top: 0.25rem; }
+.bm-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.82rem;
+}
+.bm-bar-label { width: 130px; flex-shrink: 0; color: #555; }
+.bm-bar-track {
+  flex: 1;
+  height: 10px;
+  background: #eee;
+  border-radius: 5px;
+  overflow: hidden;
+  display: flex;
+}
+.bm-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.4s ease;
+}
+.bm-bar-fill.you    { background: #2980b9; }
+.bm-bar-fill.avg    { background: #aab7b8; }
+.bm-bar-fill.target { background: #27ae60; }
+.bm-bar-val { width: 80px; text-align: right; color: #555; }
+
+.bm-delta {
+  font-size: 0.82rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 5px;
+  margin-top: 0.75rem;
+  display: inline-block;
+}
+.bm-delta.good { background: #eafaf1; color: #1e8449; }
+.bm-delta.bad  { background: #fdf2f2; color: #c0392b; }
+
+.bm-disclaimer {
+  font-size: 0.73rem;
+  color: #aaa;
+  margin-top: 1rem;
+  border-top: 1px solid #eee;
+  padding-top: 0.6rem;
+}
+
+/* ── Simulator ── */
+.scenario-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.scenario-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.scenario-item:hover { background: #eaf4fb; }
+.scenario-item.selected { background: #eaf4fb; border: 1px solid #aed6f1; }
+.scenario-item input { margin: 0; }
+.scenario-name { font-size: 0.88rem; font-weight: 500; }
+.scenario-desc { font-size: 0.75rem; color: #888; }
+.sim-run-btn {
+  padding: 0.45rem 1.2rem;
+  background: #1a5276;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+.sim-run-btn:hover { background: #154360; }
+.sim-run-btn:disabled { background: #aab7b8; cursor: not-allowed; }
+.sim-savings-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+  padding: 0.3rem 0;
+}
+.sim-savings-label { width: 200px; flex-shrink: 0; color: #555; }
+.sim-savings-val { font-weight: 600; }
+
+/* ── Sustainability footer ── */
+footer {
+  background: #1a5276;
+  color: rgba(255, 255, 255, 0.85);
+  text-align: center;
+  padding: 0.6rem 2rem;
+  font-size: 0.75rem;
+  margin-top: 1.5rem;
+}
+.footer-grade { font-weight: 600; font-size: 0.85rem; }
+.footer-sep { opacity: 0.4; }

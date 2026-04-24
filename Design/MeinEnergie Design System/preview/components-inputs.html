@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;background:#fafafa;font-family:"Hind Madurai",sans-serif;padding:20px;}
+  .row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  label{font-family:Montserrat;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);font-weight:600;}
+  input,select{font-family:'Hind Madurai';font-size:14px;padding:8px 12px;border:1px solid #d4d4d4;border-radius:6px;background:#fff;color:#171717;min-width:160px;}
+  input:focus,select:focus{outline:2px solid #8cd8ff;outline-offset:2px;border-color:#2572a4;}
+  .seg{display:inline-flex;border:1px solid #d4d4d4;border-radius:6px;overflow:hidden;background:#fff;}
+  .seg button{font-family:Montserrat;font-weight:600;font-size:11px;letter-spacing:.10em;text-transform:uppercase;background:transparent;border:none;padding:8px 14px;cursor:pointer;color:var(--fg-2);border-right:1px solid #e5e5e5;}
+  .seg button:last-child{border-right:none;}
+  .seg button.on{background:#3d8283;color:#fff;}
+</style></head>
+<body>
+  <div class="row">
+    <div class="field"><label>Provider</label>
+      <select><option>Wien Energie Optima Entspannt</option></select></div>
+    <div class="field"><label>CFE threshold</label>
+      <select><option>≥ 80%</option></select></div>
+    <div class="field"><label>Range</label>
+      <div class="seg"><button>DAY</button><button class="on">WEEK</button><button>MONTH</button></div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Apartment size (m²)</label>
+      <input value="68" /></div>
+    <div class="field"><label>Persons</label>
+      <input value="3" /></div>
+    <div class="field"><label>Search events</label>
+      <input placeholder="WFH, appliance, …" /></div>
+  </div>
+</body></html>

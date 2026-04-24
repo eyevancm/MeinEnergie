@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeinEnergie</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>MeinEnergie</h1>
+    <p>Your personal energy dashboard · Vienna</p>
+  </header>
+
+  <main>
+
+    <!-- Consumption + 24/7 CFE match -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Consumption &amp; clean energy match</h2>
+        <div class="controls">
+          <div class="control-group">
+            <button class="gran active" data-gran="daily">Day</button>
+            <button class="gran" data-gran="weekly">Week</button>
+            <button class="gran" data-gran="monthly">Month</button>
+          </div>
+          <div class="control-group" id="rangeButtons">
+            <button class="btn active" data-days="14">14d</button>
+            <button class="btn" data-days="30">30d</button>
+            <button class="btn" data-days="90">90d</button>
+          </div>
+          <label class="threshold-label">CFE ≥
+            <select id="cfeThreshold" class="threshold-select">
+              <option value="50">50%</option>
+              <option value="60">60%</option>
+              <option value="70">70%</option>
+              <option value="80" selected>80%</option>
+              <option value="90">90%</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="consumptionChart"></canvas>
+      </div>
+      <div class="summary" id="summary"></div>
+      <p class="bm-disclaimer" id="cfeDisclaimer"></p>
+    </section>
+
+    <!-- Benchmark card -->
+    <section class="card" id="benchmarkCard">
+      <h2>How does your household compare?</h2>
+      <div id="benchmarkContent" class="benchmark-loading">Loading…</div>
+    </section>
+
+    <!-- What-if simulator -->
+    <section class="card" id="simulatorCard">
+      <h2>What-if simulator</h2>
+      <div id="scenarioList" class="scenario-list"></div>
+      <div id="simResults" style="display:none">
+        <div class="chart-wrap">
+          <canvas id="simChart"></canvas>
+        </div>
+        <div id="simContent"></div>
+      </div>
+    </section>
+
+    <!-- Provider bill card -->
+    <section class="card" id="costCard">
+      <div class="card-header">
+        <h2>Provider bill estimate</h2>
+        <div class="controls">
+          <label class="threshold-label">Provider
+            <select id="providerSelect" class="threshold-select">
+              <option value="">Loading…</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="costContent" class="benchmark-loading">Loading…</div>
+    </section>
+
+  </main>
+
+      <footer>
+    <span class="footer-grade">EcoIndex A (85.39)</span>
+    <span class="footer-sep">&middot;</span> 0.6 gCO&#8322;/visit
+    <span class="footer-sep">&middot;</span> 113 KB
+    <span class="footer-sep">&middot;</span> 183 DOM
+    <span class="footer-sep">&middot;</span> 11 req
+    <span class="footer-sep">&middot;</span> <span style="opacity:0.6">Measured 17 Apr 2026</span>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

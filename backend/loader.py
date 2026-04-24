@@ -7,12 +7,13 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from backend.db import insert_readings, insert_grid_intensity
-from backend.config import USE_MOCK_DATA, USE_MOCK_GRID_DATA
+from backend.db import insert_readings, insert_grid_intensity, insert_day_ahead_prices
+from backend.config import USE_MOCK_DATA, USE_MOCK_GRID_DATA, USE_MOCK_PRICE_DATA
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 MOCK_CONSUMPTION_PATH = DATA_DIR / "mock_consumption.json"
 MOCK_GRID_PATH = DATA_DIR / "mock_grid_intensity.json"
+MOCK_PRICES_PATH = DATA_DIR / "mock_day_ahead_prices.json"
 
 
 def load_mock_consumption():
@@ -110,4 +111,18 @@ def load_data() -> str:
             print("[loader] Falling back to mock grid data")
             load_mock_grid()
 
+    # Day-ahead prices
+    if USE_MOCK_PRICE_DATA:
+        try:
+            load_mock_prices()
+        except FileNotFoundError:
+            print("[loader] mock_day_ahead_prices.json not found — skipping price load")
+
     return zaehlpunkt
+
+
+def load_mock_prices():
+    with open(MOCK_PRICES_PATH) as f:
+        records = json.load(f)
+    insert_day_ahead_prices(records)
+    print(f"[loader] Loaded {len(records)} mock day-ahead price records")
