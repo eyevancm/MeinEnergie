@@ -6,7 +6,15 @@
 #   DT_PAAS_TOKEN=<your-paas-token>
 #
 # Usage:
-#   docker compose up --build
+#   docker login nhj04958.live.dynatrace.com -u nhj04958 --password <DT_PAAS_TOKEN>
+#   docker compose up --build -d
+#
+# Ports:
+#   8001 — chaos proxy (public entry point; point Dynatrace at this)
+#   8089 — Locust web UI
+#
+# Accelerated run (1h = 1 simulated day):
+#   SIM_DAY_DURATION=3600 docker compose up --build -d
 #
 # Note: OneAgent must be running before the app starts instrumentation.
 # If the app starts too early, restart it: docker compose restart app
@@ -43,21 +51,47 @@ services:
       - oneagent_storage:/mnt/volume_storage_mount
     environment:
       - ONEAGENT_ENABLE_VOLUME_STORAGE=true
-      - ONEAGENT_INSTALLER_SCRIPT_URL=https://nhj04958.live.dynatrace.com/api/v1/deployment/installer/agent/unix/default/latest?arch=arm
+      - ONEAGENT_INSTALLER_SCRIPT_URL=https://nhj04958.live.dynatrace.com/api/v1/deployment/installer/agent/unix/default/latest?arch=x86
       - ONEAGENT_INSTALLER_DOWNLOAD_TOKEN=${DT_PAAS_TOKEN}
 
   app:
     build: .
     platform: linux/amd64
-    ports:
-      - "8001:8000"
+    expose:
+      - "8000"
     env_file: .env
     environment:
-      # Override: keep mock consumption but fetch live grid data for Smartscape
       - USE_MOCK_DATA=true
       - USE_MOCK_GRID_DATA=false
     depends_on:
       - oneagent
 
+  chaos_proxy:
+    build: simulator
+    command: python chaos_proxy.py
+    ports:
+      - "8001:8001"
+    environment:
+      - TARGET_URL=http://app:8000
+    volumes:
+      - chaos_state:/state
+    depends_on:
+      - app
+
+  locust:
+    build: simulator
+    command: locust -f locustfile.py --host http://chaos_proxy:8001
+    ports:
+      - "8089:8089"
+    environment:
+      - TARGET_URL=http://chaos_proxy:8001
+      - BASELINE_USERS=10
+      - SIM_DAY_DURATION=${SIM_DAY_DURATION:-86400}
+    volumes:
+      - chaos_state:/state
+    depends_on:
+      - chaos_proxy
+
 volumes:
   oneagent_storage:
+  chaos_state:
