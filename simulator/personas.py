@@ -97,6 +97,11 @@ class ActiveUser(HttpUser):
     def negative_prices(self):
         self.client.get("/api/prices/negative-hours?months=12")
 
+    @task(2)
+    def grid_intensity_by_zone(self):
+        zone = random.choice(["AT", "DE-LU", "FR", "NO", "PL", "ES", "CH", "CZ"])
+        self.client.get(f"/api/grid-intensity/live?zone={zone}&hours=6")
+
 
 class PowerUser(HttpUser):
     """Full feature coverage: settings, multiple periods, simulator, emissions. 7-14 actions."""

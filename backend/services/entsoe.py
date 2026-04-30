@@ -50,7 +50,7 @@ def _entsoe_timestamp(dt: datetime) -> str:
     return dt.strftime("%Y%m%d%H%M")
 
 
-def fetch_generation_mix(date_from: datetime, date_to: datetime) -> dict[str, list[dict]]:
+def fetch_generation_mix(date_from: datetime, date_to: datetime, zone: str) -> dict[str, list[dict]]:
     """
     Fetch actual generation per production type from ENTSO-E.
     Returns {psrtype_code: [{hour_utc, mwh}, ...]}.
@@ -59,7 +59,7 @@ def fetch_generation_mix(date_from: datetime, date_to: datetime) -> dict[str, li
         "securityToken": ENTSOE_API_TOKEN,
         "documentType": "A75",       # Actual generation per type
         "processType": "A16",        # Realised
-        "in_Domain": ENTSOE_ZONE,
+        "in_Domain": zone,
         "periodStart": _entsoe_timestamp(date_from),
         "periodEnd": _entsoe_timestamp(date_to),
     }
@@ -162,7 +162,7 @@ def calculate_hourly_intensity(generation_mix: dict[str, list[dict]]) -> list[di
     return results
 
 
-def fetch_and_calculate(date_from: datetime, date_to: datetime) -> list[dict]:
+def fetch_and_calculate(date_from: datetime, date_to: datetime, zone: str = ENTSOE_ZONE) -> list[dict]:
     """Full pipeline: fetch ENTSO-E data → calculate hourly intensity."""
-    mix = fetch_generation_mix(date_from, date_to)
+    mix = fetch_generation_mix(date_from, date_to, zone)
     return calculate_hourly_intensity(mix)
