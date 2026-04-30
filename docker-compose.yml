@@ -29,6 +29,7 @@ services:
     environment:
       - USE_MOCK_DATA=true
       - USE_MOCK_GRID_DATA=false
+      - PYTHONUNBUFFERED=1
   chaos_proxy:
     build: simulator
     command: python chaos_proxy.py
@@ -54,6 +55,22 @@ services:
       - chaos_state:/state
     depends_on:
       - chaos_proxy
+
+  datadog:
+    version: "3"
+    services:
+      redis:
+        image: redis
+      datadog:
+        build: datadog
+        pid: host
+        environment:
+          - DD_API_KEY=${DD_API_KEY}
+          - DD_SITE=datadoghq.com
+        volumes:
+          - /var/run/docker.sock:/var/run/docker.sock
+          - /proc/:/host/proc/:ro
+          - /sys/fs/cgroup:/host/sys/fs/cgroup:ro
 
 volumes:
   chaos_state:
