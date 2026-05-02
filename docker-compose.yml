@@ -57,6 +57,7 @@ services:
       - chaos_proxy
 
   datadog:
+    profiles: [datadog]
     build: datadog
     pid: host
     environment:
