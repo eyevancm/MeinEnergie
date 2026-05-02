@@ -6,7 +6,7 @@
 #   DT_PAAS_TOKEN=<your-paas-token>
 #
 # Usage:
-#   docker login nhj04958.live.dynatrace.com -u nhj04958 --password <DT_PAAS_TOKEN>
+#   docker login evw64429.live.dynatrace.com -u evw64429 --password <DT_PAAS_TOKEN>
 #   docker compose up --build -d
 #
 # Ports:
@@ -57,20 +57,15 @@ services:
       - chaos_proxy
 
   datadog:
-    version: "3"
-    services:
-      redis:
-        image: redis
-      datadog:
-        build: datadog
-        pid: host
-        environment:
-          - DD_API_KEY=${DD_API_KEY}
-          - DD_SITE=datadoghq.com
-        volumes:
-          - /var/run/docker.sock:/var/run/docker.sock
-          - /proc/:/host/proc/:ro
-          - /sys/fs/cgroup:/host/sys/fs/cgroup:ro
+    build: datadog
+    pid: host
+    environment:
+      - DD_API_KEY=${DD_API_KEY}
+      - DD_SITE=datadoghq.com
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /proc/:/host/proc/:ro
+      - /sys/fs/cgroup:/host/sys/fs/cgroup:ro
 
 volumes:
   chaos_state:
